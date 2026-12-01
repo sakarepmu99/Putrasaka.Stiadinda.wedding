@@ -38,7 +38,7 @@ function EnvelopeMotif() {
 }
 
 
-function WaxStamp({ opening }: { opening: boolean }) {
+function WaxStamp() {
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const el = canvas.current;
@@ -46,18 +46,14 @@ function WaxStamp({ opening }: { opening: boolean }) {
     if (!el || !ctx) return;
     const size = Math.ceil(el.clientWidth * Math.min(window.devicePixelRatio || 1, 3));
     el.width = el.height = size;
-    const start = performance.now();
-    let frame = 0;
-    function paint(now: number) {
+    function paint() {
       if (!ctx) return;
-      const t = opening ? Math.min(1, (now - start) / 850) : 0;
-      const ease = t*t*(3-2*t);
-      const angle = -.15 - ease*.86;
+      const angle = -.15;
       const co = Math.cos(angle), si = Math.sin(angle);
       ctx.setTransform(size/144,0,0,size/144,0,0);
       ctx.clearRect(0,0,144,144);
-      ctx.translate(72,73-9*ease);
-      ctx.rotate(-.08 - .13*ease);
+      ctx.translate(72,73);
+      ctx.rotate(-.08);
       // Cross section of poured wax: thick outer wall, rolled lip, depressed stamp bed.
       const rings = [[0,-7],[48,-7],[53,-4],[54,0],[52,4],[48,7],[44,6],[41,2],[38,1],[36,3],[34,2],[0,2]];
       const slices = 100;
@@ -91,11 +87,9 @@ function WaxStamp({ opening }: { opening: boolean }) {
       ctx.font="italic 27px Georgia, serif";
       ctx.fillStyle="#ead4a6";ctx.fillText("S&D",.7,1.3);
       ctx.fillStyle="#785333";ctx.fillText("S&D",0,0);
-      if(opening && t<1) frame=requestAnimationFrame(paint);
     }
-    paint(start);
-    return ()=>cancelAnimationFrame(frame);
-  },[opening]);
+    paint();
+  },[]);
   return <canvas className="wax-model" ref={canvas} aria-hidden="true" />;
 }
 
@@ -110,7 +104,7 @@ export default function EnvelopeCover({ opening, guest, onOpen }: { opening: boo
       <div className="envelope-glow" aria-hidden="true" />
       <div className="envelope-heading"><p className="eyebrow">THE WEDDING OF</p><p className="cover-names">Saka <span>&</span> Dinda</p><p className="cover-date">16 . 01 . 2027</p></div>
       <button type="button" className="seal-button" onClick={onOpen} disabled={opening} aria-label="Buka undangan pernikahan Saka dan Dinda">
-        <span className="wax-seal"><WaxStamp opening={opening} /></span>
+        <span className="wax-seal"><WaxStamp /></span>
         <span className="open-label">{opening ? "Dengan penuh cinta…" : "Buka undangan"}</span>
       </button>
       <div className="envelope-recipient"><p>Kepada Yth. Bapak/Ibu/Saudara/i</p><strong>{guest}</strong><small>Dengan hormat, kami mengundang Anda.</small></div>

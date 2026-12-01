@@ -540,3 +540,16 @@ svg{flex-shrink:0}
   pointer-events: none;
 }
 .bottom-nav { bottom: calc(21px + env(safe-area-inset-bottom)); }
+
+/* Composite the pre-rendered bevel instead of rebuilding its mesh for each frame. */
+@media (prefers-reduced-motion:no-preference) {
+  .opening .wax-model { animation: tiltWaxStamp .85s cubic-bezier(.4,0,.25,1) both; transform-origin:32% 64%; }
+  @keyframes tiltWaxStamp {
+    from { transform:perspective(420px) rotateX(0) rotateZ(0); }
+    to { transform:perspective(420px) translateY(-9px) rotateX(-47deg) rotateZ(-8deg); }
+  }
+}
+@media (max-width:959px) {
+  .bottom-nav,.music-button,.guest-form,.photo-expand { backdrop-filter:none; }
+  .bottom-nav { background-color:#301a27fa; }
+}
