@@ -19,13 +19,13 @@ END:VEVENT
 BEGIN:VEVENT
 UID:saka-dinda-resepsi-20270116@saka-dinda-wedding.chatgpt.site
 DTSTAMP:20261010T000000Z
-DTSTART:20270116T050000Z
+DTSTART:20270116T060000Z
 DTEND:20270116T080000Z
 SUMMARY:Resepsi Pernikahan Saka & Dinda
 LOCATION:Masjid Jami' Al Muhajirin RRB\, RX27+8P8\, Rusunawa Rawabebek\,
   RT.001/RW.17\, Pulo Gebang\, Kec. Cakung\, Kota Jakarta Timur\, Daerah 
  Khusus Ibukota Jakarta 13950
-DESCRIPTION:Resepsi pernikahan Saka & Dinda pukul 12.00 - 15.00 WIB.
+DESCRIPTION:Resepsi pernikahan Saka & Dinda pukul 13.00 - 15.00 WIB.
 URL:https://www.google.com/maps/search/?api=1&query=RX27%2B8P8%2C%20Pulo
  %20Gebang%2C%20Jakarta%20Timur
 END:VEVENT

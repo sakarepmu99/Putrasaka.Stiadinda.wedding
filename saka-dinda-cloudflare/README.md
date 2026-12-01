@@ -1,6 +1,6 @@
 # The Wedding of Saka & Dinda
 
-Undangan mandiri: 16 Januari 2027, akad 09.00 - 10.00 WIB, resepsi 12.00 - 15.00 WIB, Masjid Jami' Al Muhajirin RRB.
+Undangan mandiri: 16 Januari 2027, akad 09.00 - 10.00 WIB, resepsi 13.00 - 15.00 WIB, Masjid Jami' Al Muhajirin RRB.
 
 ## Pemasangan lewat beberapa klik
 
