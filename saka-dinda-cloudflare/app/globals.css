@@ -116,7 +116,7 @@ svg{flex-shrink:0}
 .scroll-hint>small{font-family:var(--sans);font-size:7px;letter-spacing:.17em;line-height:1.6}
 .scroll-hint svg{animation:scrollHint 2.3s ease-in-out infinite}
 @keyframes scrollHint{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
-.is-open .hero-copy{animation:letterReveal .8s ease-out both}
+.is-opening .hero-copy{animation:letterReveal 1.4s ease-out 1.9s both}
 @keyframes letterReveal{from{transform:translateY(12px);opacity:.5}to{transform:translateY(0);opacity:1}}
 .verse-section{padding-top:90px;padding-bottom:90px}
 .verse-section::before{background:linear-gradient(180deg,#22111d91,#301422c7 23%,#2b1421bb 83%,#22111d91)}
@@ -364,25 +364,25 @@ svg{flex-shrink:0}
 }
 
 /* Keep opening work small: one botanical layer and transform-only paper motion. */
-.envelope-stage{transition:background .65s 1.15s}
+.envelope-stage{transition:background 1.3s 1.55s}
 .envelope-shell{perspective:none}
-.flap{filter:none;transition:transform .75s cubic-bezier(.22,.61,.36,1) 1.12s;will-change:auto}
+.flap{filter:none;transition:transform 1.65s cubic-bezier(.45,0,.25,1) 1.45s;will-change:auto}
 .opening .flap{will-change:transform}
-.envelope-decoration{position:absolute;inset:0;z-index:5;pointer-events:none;transition:opacity .2s 1.1s}
+.envelope-decoration{position:absolute;inset:0;z-index:5;pointer-events:none;transition:opacity .65s 1.35s}
 .opening .envelope-decoration{opacity:0}
 .motif-light,.seam-light,.envelope-seam{filter:none}
-.opening .motif-light{animation:traceLight .8s ease-in-out calc(var(--trace-delay,0s) * .5) both}
+.opening .motif-light{animation:traceLight 1.2s ease-in-out calc(var(--trace-delay,0s) * .5) both}
 .opening .emboss-gold{animation:none}
-.opening .seam-light{animation:traceLight .75s ease-in-out .3s both}
-.envelope-heading{transition:opacity .3s .7s,transform .3s .7s}
-.envelope-recipient{transition:opacity .3s .7s}
+.opening .seam-light{animation:traceLight 1.1s ease-in-out .3s both}
+.envelope-heading{transition:opacity .7s .65s,transform .8s .65s}
+.envelope-recipient{transition:opacity .7s .65s}
 .envelope-glow{filter:none;mix-blend-mode:normal;width:220px;height:300px}
-.opening .envelope-glow{animation:openingGlow 1.95s ease-out both;will-change:transform,opacity}
-.opening .wax-seal{animation:sealRelease .5s ease-in .55s both}
+.opening .envelope-glow{animation:openingGlow 3.45s ease-out both;will-change:transform,opacity}
+.opening .wax-seal{animation:sealRelease .9s ease-in-out .55s both}
 .opening .flap-top{transform:translate3d(0,-112%,0)}
-.opening .flap-bottom{transform:translate3d(0,112%,0);transition-delay:1.15s}
-.opening .flap-left{transform:translate3d(-115%,0,0);transition-delay:1.2s}
-.opening .flap-right{transform:translate3d(115%,0,0);transition-delay:1.2s}
+.opening .flap-bottom{transform:translate3d(0,112%,0);transition-delay:1.65s}
+.opening .flap-left{transform:translate3d(-115%,0,0);transition-delay:1.82s}
+.opening .flap-right{transform:translate3d(115%,0,0);transition-delay:1.82s}
 @media (min-width:960px){.envelope-stage::before{transition:opacity .5s .9s}}
 @media (prefers-reduced-motion:reduce){.envelope-decoration{transition:none}.opening .flap{will-change:auto}}
 
