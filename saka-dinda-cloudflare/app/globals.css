@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500&family=DM+Sans:wght@500&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500&family=DM+Sans:wght@400;500;600&display=swap");
 @font-face{font-family:InvitationScript;src:url('/assets/calligraphy.otf') format('opentype');font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:InvitationSerif;src:url('/assets/serif.otf') format('opentype');font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:InvitationSerif;src:url('/assets/serif-italic.otf') format('opentype');font-weight:400;font-style:italic;font-display:swap}
@@ -493,3 +493,18 @@ svg{flex-shrink:0}
 .is-opening .hero {animation:drawInvitation 2s cubic-bezier(.22,.68,.24,1) 1.12s both;}
 @keyframes drawInvitation {from{transform:translateY(6%) scale(.985)}to{transform:translateY(0) scale(1)}}
 }
+
+/* Interior typography follows the embossed cover. */
+.invitation,.desktop-panel,.bottom-nav { --sans:"DM Sans",InvitationSans,Arial,sans-serif; }
+.invitation .hero-names,.invitation .nickname,.invitation .closing-names,.desktop-panel .desktop-names,.invitation .section h2 {
+  font-family:"Cormorant Garamond",InvitationSerif,Georgia,serif;
+  font-style:italic; font-weight:500; letter-spacing:-.028em; color:#f4e6d2;
+}
+.invitation .hero-names { font-size:clamp(45px,13vw,82px); gap:.09em; }
+.invitation .hero-names em { font:inherit; font-size:.52em; }
+.invitation .section h2 { font-size:clamp(38px,10vw,56px); line-height:1.12; text-wrap:balance; }
+.invitation .nickname,.invitation .closing-names,.desktop-panel .desktop-names { font-size:clamp(44px,12vw,70px); line-height:1.15; }
+.invitation .guest-form { background-color:#351b22ed; border-color:#caab815c; }
+.invitation .eyebrow,.invitation .identity-kicker { color:#ead2ac; }
+.invitation .event-time { font-family:var(--sans); font-variant-numeric:tabular-nums; }
+.invitation .venue>p,.invitation .wish p { font-size:14px; }
