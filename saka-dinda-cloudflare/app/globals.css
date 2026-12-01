@@ -445,3 +445,18 @@ svg{flex-shrink:0}
 .wax-model {display:block;width:130%;height:130%;max-width:none;position:absolute;left:-15%;top:-15%;filter:drop-shadow(2px 5px 3px #1c071a91)}
 .opening .wax-seal {animation:departWax .85s ease both}
 @keyframes departWax {0%,63%{opacity:1}100%{opacity:0}}
+
+/* Printed grain stays in the coordinate system of each sheet as it turns. */
+.flap::before, .paper-lining::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: url("/assets/maroon-paper-grain.svg") repeat var(--grain-offset, 0 0) / 232px 232px;
+  mix-blend-mode: soft-light;
+  opacity: .87;
+}
+.flap-left { --grain-offset: 37px 71px; }
+.flap-right { --grain-offset: 121px 19px; }
+.flap-bottom { --grain-offset: 58px 156px; }
+.paper-lining { --grain-offset: 16px 47px; }
