@@ -4,9 +4,9 @@ export const wedding = {
   bride: { nickname: "Dinda", name: "Stia Dinda Ayu Paradillah", father: "Tugiman", mother: "Pasis Susilawati", photo: "/assets/prewed/dinda-front.webp" },
   date: "2027-01-16T09:00:00+07:00",
   dateLabel: "Sabtu, 16 Januari 2027",
-  venue: "Stia Family House",
-  address: "Jl. Rawa Bebek No. 32, RT.7/RW.1, Pulo Gebang, Kec. Cakung, Kota Jakarta Timur, Daerah Khusus Ibukota Jakarta 13950",
-  mapUrl: "https://maps.app.goo.gl/JTwRN1PnkpE6XVRE8",
+  venue: "Masjid Jami' Al Muhajirin RRB",
+  address: "RX27+8P8, Rusunawa Rawabebek, RT.001/RW.17, Pulo Gebang, Kec. Cakung, Kota Jakarta Timur, Daerah Khusus Ibukota Jakarta 13950",
+  mapUrl: "https://www.google.com/maps/search/?api=1&query=RX27%2B8P8%2C%20Pulo%20Gebang%2C%20Jakarta%20Timur",
 };
 
 // Full Arabic verse; the brief Indonesian quotation is explicitly an excerpt.
