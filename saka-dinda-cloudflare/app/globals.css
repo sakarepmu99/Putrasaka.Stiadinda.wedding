@@ -461,16 +461,18 @@ svg{flex-shrink:0}
 .flap-bottom { --grain-offset: 58px 156px; }
 .paper-lining { --grain-offset: 16px 47px; }
 
-/* Tone-on-tone botanical embossing is printed on the individual paper panels. */
+/* A single photographed-style stock carries its own grain, relief and grazing light. */
 .envelope-decoration { display: none; }
 .envelope-folds .flap {
-  background-image: url("/assets/botanical-maroon-relief.svg"), var(--paper-tone);
-  background-size: 100% 100%;
+  background-image: var(--fold-light), url("/assets/burgundy-embossed-paper-hd.png");
+  background-size: 100% 100%, cover;
+  background-position: center, var(--paper-position, center);
   background-repeat: no-repeat;
 }
-.flap-left { --paper-tone: linear-gradient(115deg,#56292c,#422023 65%,#321619); }
-.flap-right { --paper-tone: linear-gradient(245deg,#512629,#3e1b1e 85%); }
-.flap-bottom { --paper-tone: linear-gradient(170deg,#35171a,#502529 67%,#422022); }
-.flap-top { --paper-tone: linear-gradient(145deg,#55282b,#411d20 65%,#321619); }
+.envelope-folds .flap::before { content: none; }
+.flap-left { --fold-light: linear-gradient(110deg,transparent 38%,#24080c32); --paper-position: 42% center; }
+.flap-right { --fold-light: linear-gradient(240deg,#fff2d905,transparent 35%,#21070b30); --paper-position: 60% center; }
+.flap-bottom { --fold-light: linear-gradient(165deg,#1f050b44,transparent 66%); --paper-position: 47% bottom; }
+.flap-top { --fold-light: linear-gradient(155deg,#ffe6cd08,transparent 55%,#22090f24); }
 .paper-lid { filter: drop-shadow(1px 3px 3px #200b0dc4); }
 .opening .paper-lid { filter: none; }
