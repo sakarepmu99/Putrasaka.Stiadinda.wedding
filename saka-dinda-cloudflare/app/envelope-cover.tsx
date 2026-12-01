@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 
 // Original botanical linework: repeated on the four folded panels so it moves
 // with the paper. The illuminated paths share the exact embossed geometry.
@@ -37,17 +37,80 @@ function EnvelopeMotif() {
   </svg>;
 }
 
+
+function WaxStamp({ opening }: { opening: boolean }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const el = canvas.current;
+    const ctx = el?.getContext("2d");
+    if (!el || !ctx) return;
+    const size = Math.ceil(el.clientWidth * Math.min(window.devicePixelRatio || 1, 3));
+    el.width = el.height = size;
+    const start = performance.now();
+    let frame = 0;
+    function paint(now: number) {
+      if (!ctx) return;
+      const t = opening ? Math.min(1, (now - start) / 850) : 0;
+      const ease = t*t*(3-2*t);
+      const angle = -.15 - ease*.86;
+      const co = Math.cos(angle), si = Math.sin(angle);
+      ctx.setTransform(size/144,0,0,size/144,0,0);
+      ctx.clearRect(0,0,144,144);
+      ctx.translate(72,73-9*ease);
+      ctx.rotate(-.08 - .13*ease);
+      // Cross section of poured wax: thick outer wall, rolled lip, depressed stamp bed.
+      const rings = [[0,-7],[48,-7],[53,-4],[54,0],[52,4],[48,7],[44,6],[41,2],[38,1],[36,3],[34,2],[0,2]];
+      const slices = 100;
+      const point = (radius: number, height: number, k: number) => {
+        const a = k*2*Math.PI/slices;
+        const rim = Math.max(0,(radius-37)/17);
+        const r = radius + rim*(2.1*Math.sin(3*a+.7)+1.6*Math.cos(5*a)+.95*Math.sin(9*a));
+        const y = r*Math.sin(a), z = height + rim*(1.1*Math.cos(4*a)+.7*Math.sin(7*a));
+        return [r*Math.cos(a), y*co-z*si, y*si+z*co];
+      };
+      const faces = [];
+      for(let j=1;j<rings.length;j++) for(let k=0;k<slices;k++) {
+        const [r,z]=rings[j-1], [r2,z2]=rings[j];
+        const pts=[point(r,z,k),point(r,z,k+1),point(r2,z2,k+1),point(r2,z2,k)];
+        const a=pts[0], b=pts[1], c=pts[2], d=pts[3];
+        const u=b.map((v,i)=>v-a[i]), v=c.map((n,i)=>n-d[i]);
+        const w=d.map((n,i)=>n-a[i]);
+        const edge=r===0?v:u;
+        const nx=edge[1]*w[2]-edge[2]*w[1], ny=edge[2]*w[0]-edge[0]*w[2], nz=edge[0]*w[1]-edge[1]*w[0];
+        if(nz<=0) continue;
+        const length=Math.hypot(nx,ny,nz);
+        const light=Math.max(0,(-.48*nx-.6*ny+.64*nz)/length);
+        const gloss=Math.pow(Math.max(0,(-.26*nx-.32*ny+.91*nz)/length),18);
+        faces.push({pts,depth:(a[2]+b[2]+c[2]+d[2])/4,color:`rgb(${114+104*light+36*gloss},${73+105*light+49*gloss},${42+95*light+56*gloss})`});
+      }
+      for(const {pts,color} of faces.sort((a,b)=>a.depth-b.depth)){
+        ctx.beginPath(); pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
+        ctx.closePath(); ctx.fillStyle=ctx.strokeStyle=color; ctx.lineWidth=.35; ctx.fill();ctx.stroke();
+      }
+      ctx.translate(0,-2*si);ctx.scale(1,co);ctx.textAlign="center";ctx.textBaseline="middle";
+      ctx.font="italic 27px Georgia, serif";
+      ctx.fillStyle="#ead4a6";ctx.fillText("S&D",.7,1.3);
+      ctx.fillStyle="#785333";ctx.fillText("S&D",0,0);
+      if(opening && t<1) frame=requestAnimationFrame(paint);
+    }
+    paint(start);
+    return ()=>cancelAnimationFrame(frame);
+  },[opening]);
+  return <canvas className="wax-model" ref={canvas} aria-hidden="true" />;
+}
+
 export default function EnvelopeCover({ opening, guest, onOpen }: { opening: boolean; guest: string; onOpen: () => void }) {
   return <div className={`envelope-stage ${opening ? "opening" : "sealed"}`}>
     <div className="envelope-shell">
       <div className="envelope-folds" aria-hidden="true">
-        {["left", "right", "bottom", "top"].map((side) => <div className={`flap flap-${side}`} key={side} />)}
+        {["left", "right", "bottom"].map((side) => <div className={`flap flap-${side}`} key={side} />)}
+        <div className="paper-lid"><div className="flap flap-top" /><div className="paper-lining" /></div>
       </div>
       <div className="envelope-decoration"><EnvelopeMotif /></div>
       <div className="envelope-glow" aria-hidden="true" />
       <div className="envelope-heading"><p className="eyebrow">THE WEDDING OF</p><p className="cover-names">Saka <span>&</span> Dinda</p><p className="cover-date">16 . 01 . 2027</p></div>
       <button type="button" className="seal-button" onClick={onOpen} disabled={opening} aria-label="Buka undangan pernikahan Saka dan Dinda">
-        <span className="wax-seal"><span className="wax-rim"><span className="seal-initials">S<span>&</span>D</span><span className="seal-laurel" aria-hidden="true">❦</span></span></span>
+        <span className="wax-seal"><WaxStamp opening={opening} /></span>
         <span className="open-label">{opening ? "Dengan penuh cinta…" : "Buka undangan"}</span>
       </button>
       <div className="envelope-recipient"><p>Kepada Yth. Bapak/Ibu/Saudara/i</p><strong>{guest}</strong><small>Dengan hormat, kami mengundang Anda.</small></div>

@@ -433,3 +433,15 @@ svg{flex-shrink:0}
   from { transform: translateY(5%); }
   to { transform: translateY(0); }
 }
+
+.paper-lid {position:absolute;inset:0;z-index:4;transform-origin:50% 0;transform-style:preserve-3d}
+.paper-lining {position:absolute;inset:0;clip-path:polygon(0 0,100% 0,50% 52%);background:linear-gradient(155deg,#b08470,#825146 40%,#62343a 62%);transform:rotateY(180deg) translateZ(.6px);backface-visibility:hidden}
+.opening .paper-lid {animation:liftEnvelopeLid 1.8s cubic-bezier(.42,.03,.27,1) .55s both}
+.opening .paper-lid .flap-top {animation:none;transform:none}
+.envelope-folds::before {content:"";position:absolute;inset:0;z-index:3;pointer-events:none;clip-path:polygon(0 0,100% 0,50% 52%);background:linear-gradient(155deg,transparent,#1e0a1699);transform-origin:50% 0;opacity:0}
+.opening .envelope-folds::before {animation:lidCastShadow 1.55s ease .55s both}
+@keyframes lidCastShadow {0%{transform:translateY(2px);opacity:.5}45%{transform:translate(2%,5%) scaleY(.85);opacity:.35}100%{transform:translate(4%,7%) scaleY(.3);opacity:0}}
+.seal-button .wax-seal,.seal-button:hover .wax-seal {background:none;box-shadow:none;border:0;transform:none}
+.wax-model {display:block;width:130%;height:130%;max-width:none;position:absolute;left:-15%;top:-15%;filter:drop-shadow(2px 5px 3px #1c071a91)}
+.opening .wax-seal {animation:departWax .85s ease both}
+@keyframes departWax {0%,63%{opacity:1}100%{opacity:0}}
