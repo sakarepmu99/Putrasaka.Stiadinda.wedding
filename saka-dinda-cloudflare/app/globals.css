@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500&family=DM+Sans:wght@500&display=swap");
 @font-face{font-family:InvitationScript;src:url('/assets/calligraphy.otf') format('opentype');font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:InvitationSerif;src:url('/assets/serif.otf') format('opentype');font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:InvitationSerif;src:url('/assets/serif-italic.otf') format('opentype');font-weight:400;font-style:italic;font-display:swap}
@@ -476,3 +477,19 @@ svg{flex-shrink:0}
 .flap-top { --fold-light: linear-gradient(155deg,#ffe6cd08,transparent 55%,#22090f24); }
 .paper-lid { filter: drop-shadow(1px 3px 3px #200b0dc4); }
 .opening .paper-lid { filter: none; }
+
+.cover-names { font-family:"Cormorant Garamond",InvitationSerif,Georgia,serif; font-style:italic; font-weight:500; font-size:clamp(45px,min(14vw,10svh),82px); letter-spacing:-.035em; line-height:1.08; color:#f1dfc6; text-shadow:0 1px 2px #230d14; }
+.cover-names span {font:inherit;font-size:.53em;vertical-align:.12em;margin:0 .1em;}
+.envelope-heading .eyebrow,.open-label,.envelope-recipient small {font-family:"DM Sans",InvitationSans,sans-serif;font-weight:500;}
+@media(prefers-reduced-motion:no-preference){
+.opening .paper-lid {animation:unfoldPaperLid 1.85s .56s both;}
+@keyframes unfoldPaperLid {
+  0% {transform:rotateX(0);animation-timing-function:ease-in;}
+  24% {transform:rotateX(13deg);animation-timing-function:cubic-bezier(.25,.55,.3,1);}
+  84% {transform:rotateX(149deg);animation-timing-function:ease-out;}
+  100% {transform:rotateX(154deg);}
+}
+.opening .paper-lining {background-image:linear-gradient(145deg,#341b2380,#4d2a3288),url("/assets/burgundy-embossed-paper-hd.png");background-size:cover;background-position:center;}
+.is-opening .hero {animation:drawInvitation 2s cubic-bezier(.22,.68,.24,1) 1.12s both;}
+@keyframes drawInvitation {from{transform:translateY(6%) scale(.985)}to{transform:translateY(0) scale(1)}}
+}
