@@ -389,3 +389,47 @@ svg{flex-shrink:0}
 .identity-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0}
 .groom-photo{transform:translateY(-4%) scale(1.08);transform-origin:50% 0}
 .venue .venue-search-note{margin-top:-8px;margin-bottom:15px;font-size:11px;font-style:italic;color:#e7ccab}
+
+/* The lid turns on its crease while the glued pocket stays in one piece. */
+.envelope-folds { perspective: 180vmax; perspective-origin: 50% 22%; }
+.opening .flap { transition: none; }
+.opening .flap-top {
+  transform-origin: 50% 0;
+  animation: liftEnvelopeLid 1.65s cubic-bezier(.46,.04,.26,.98) .62s both;
+}
+@keyframes liftEnvelopeLid {
+  from { transform: rotateX(0); }
+  to { transform: rotateX(154deg); }
+}
+.opening .flap-left, .opening .flap-right, .opening .flap-bottom {
+  animation: lowerPaperPocket 1.7s cubic-bezier(.42,0,.3,1) 1.73s both;
+}
+@keyframes lowerPaperPocket {
+  from { transform: translateY(0); }
+  to { transform: translateY(105%); }
+}
+.flap-top::after {
+  content: ""; position: absolute; inset: 0; opacity: 0;
+  background: linear-gradient(155deg, #ffedd5a0, #eacba414 34%, #210c1640 56%);
+}
+.opening .flap-top::after { animation: paperReflection 1.45s ease .62s both; }
+@keyframes paperReflection {
+  0%, 100% { opacity: 0; }
+  45% { opacity: .54; }
+}
+.envelope-glow { display: none; }
+.opening .motif-light, .opening .seam-light { animation: none; }
+.opening .envelope-decoration { transition: opacity .5s ease .12s; }
+.opening .wax-seal { animation: peelWaxSeal .76s ease-in-out both; transform-origin: 25% 65%; }
+@keyframes peelWaxSeal {
+  0% { transform: translateY(0) rotate(0); opacity: 1; }
+  62% { transform: translateY(-5px) rotate(-7deg); opacity: 1; }
+  100% { transform: translateY(-13px) rotate(-10deg); opacity: 0; }
+}
+.opening .envelope-heading, .opening .envelope-recipient { transition: opacity .5s ease .12s, transform .55s ease .12s; }
+.envelope-stage { transition: background .75s ease .65s; }
+.is-opening .hero { animation: liftInvitationCard 1.9s cubic-bezier(.25,.65,.3,1) 1.04s both; }
+@keyframes liftInvitationCard {
+  from { transform: translateY(5%); }
+  to { transform: translateY(0); }
+}
