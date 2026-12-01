@@ -1,6 +1,6 @@
 // Names, event details, photographs, and story supplied by the couple.
 export const wedding = {
-  groom: { nickname: "Saka", name: "Novian Putrasaka Nugraha", father: "Sarwono", mother: "Karmila", photo: "/assets/prewed/saka-front.webp" },
+  groom: { nickname: "Saka", name: "Novian Putrasaka Nugraha", father: "Sarwono", mother: "Karmila (Almh.)", photo: "/assets/prewed/saka-front.webp" },
   bride: { nickname: "Dinda", name: "Stia Dinda Ayu Paradillah", father: "Tugiman", mother: "Pasis Susilawati", photo: "/assets/prewed/dinda-front.webp" },
   date: "2027-01-16T09:00:00+07:00",
   dateLabel: "Sabtu, 16 Januari 2027",
