@@ -465,7 +465,7 @@ svg{flex-shrink:0}
 /* A single photographed-style stock carries its own grain, relief and grazing light. */
 .envelope-decoration { display: none; }
 .envelope-folds .flap {
-  background-image: var(--fold-light), url("/assets/burgundy-embossed-paper-hd.png");
+  background-image: var(--fold-light), url("/assets/burgundy-embossed-paper-hd.webp");
   background-size: 100% 100%, cover;
   background-position: center, var(--paper-position, center);
   background-repeat: no-repeat;
@@ -489,7 +489,7 @@ svg{flex-shrink:0}
   84% {transform:rotateX(149deg);animation-timing-function:ease-out;}
   100% {transform:rotateX(154deg);}
 }
-.opening .paper-lining {background-image:linear-gradient(145deg,#341b2380,#4d2a3288),url("/assets/burgundy-embossed-paper-hd.png");background-size:cover;background-position:center;}
+.opening .paper-lining {background-image:linear-gradient(145deg,#341b2380,#4d2a3288),url("/assets/burgundy-embossed-paper-hd.webp");background-size:cover;background-position:center;}
 .is-opening .hero {animation:drawInvitation 2s cubic-bezier(.22,.68,.24,1) 1.12s both;}
 @keyframes drawInvitation {from{transform:translateY(6%) scale(.985)}to{transform:translateY(0) scale(1)}}
 }
@@ -508,3 +508,22 @@ svg{flex-shrink:0}
 .invitation .eyebrow,.invitation .identity-kicker { color:#ead2ac; }
 .invitation .event-time { font-family:var(--sans); font-variant-numeric:tabular-nums; }
 .invitation .venue>p,.invitation .wish p { font-size:14px; }
+
+/* Opening portrait and quiet paper-toned reading surfaces. */
+.invitation .hero {
+  background: #473738 url("/assets/prewed/tawa-berdua.webp") center 40% / cover no-repeat;
+}
+.invitation .hero::before {
+  background: linear-gradient(180deg, transparent 32%, #351c220a 44%, #291217a8 70%, #251318f7 100%);
+}
+.invitation .hero-copy { bottom: 14%; }
+.invitation .hero-copy .ornament { margin: 8px auto; }
+.invitation .scroll-hint { bottom: 2%; }
+.invitation :is(.event-section,.rsvp-section) { background-color:#361b23; padding-block:clamp(64px,12vw,90px); }
+.invitation :is(.event-section,.rsvp-section)::before { background:linear-gradient(160deg,#45232c,#301820); }
+.invitation .event-list { margin-block:32px; }
+.invitation .event-list article { padding-block:20px; }
+.invitation .event-time { line-height:1.6; }
+.invitation .venue { max-width:380px; margin-inline:auto; }
+.invitation .venue p { line-height:1.75; }
+.invitation .guest-form { padding:clamp(20px,5vw,30px); background:#301820; }
