@@ -323,6 +323,7 @@ export default function WeddingInvitation() {
       <nav className="bottom-nav" aria-label="Navigasi undangan">{navItems.map(({ id, label, icon: Icon }) => <a key={id} href={`#${id}`} className={active === id ? "active" : ""} aria-current={active === id ? "location" : undefined}><Icon size={19} strokeWidth={1.5} /><span>{label}</span></a>)}</nav>
     </main>
 
+    <small className="maker-credit">Made by Putrasaka</small>
     <dialog className="photo-dialog" aria-label="Galeri foto prewedding Saka dan Dinda" ref={dialogRef} onKeyDown={(event) => { if (gallery.length > 1 && (event.key === "ArrowLeft" || event.key === "ArrowRight")) { event.preventDefault(); setLightbox((current) => (current + (event.key === "ArrowRight" ? 1 : gallery.length - 1)) % gallery.length); } }} onClick={(event) => { if (event.target === event.currentTarget) dialogRef.current?.close(); }}>
       <button type="button" className="lightbox-close" onClick={() => dialogRef.current?.close()} aria-label="Tutup foto"><X size={23} /></button>
       {gallery[lightbox] && <img src={gallery[lightbox].src} alt={gallery[lightbox].alt} />}

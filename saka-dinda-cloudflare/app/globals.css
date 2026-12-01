@@ -527,3 +527,16 @@ svg{flex-shrink:0}
 .invitation .venue { max-width:380px; margin-inline:auto; }
 .invitation .venue p { line-height:1.75; }
 .invitation .guest-form { padding:clamp(20px,5vw,30px); background:#301820; }
+
+.maker-credit {
+  position: fixed;
+  z-index: 101;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: calc(3px + env(safe-area-inset-bottom));
+  color: #f3e1c9;
+  font: 500 10px/14px "DM Sans", InvitationSans, sans-serif;
+  letter-spacing: .03em;
+  text-shadow: 0 1px 3px #29141b, 0 0 4px #29141b;
+  pointer-events: none;
+}
+.bottom-nav { bottom: calc(21px + env(safe-area-inset-bottom)); }
