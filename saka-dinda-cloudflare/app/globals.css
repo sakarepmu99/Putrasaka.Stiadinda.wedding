@@ -460,3 +460,17 @@ svg{flex-shrink:0}
 .flap-right { --grain-offset: 121px 19px; }
 .flap-bottom { --grain-offset: 58px 156px; }
 .paper-lining { --grain-offset: 16px 47px; }
+
+/* Tone-on-tone botanical embossing is printed on the individual paper panels. */
+.envelope-decoration { display: none; }
+.envelope-folds .flap {
+  background-image: url("/assets/botanical-maroon-relief.svg"), var(--paper-tone);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+.flap-left { --paper-tone: linear-gradient(115deg,#56292c,#422023 65%,#321619); }
+.flap-right { --paper-tone: linear-gradient(245deg,#512629,#3e1b1e 85%); }
+.flap-bottom { --paper-tone: linear-gradient(170deg,#35171a,#502529 67%,#422022); }
+.flap-top { --paper-tone: linear-gradient(145deg,#55282b,#411d20 65%,#321619); }
+.paper-lid { filter: drop-shadow(1px 3px 3px #200b0dc4); }
+.opening .paper-lid { filter: none; }
