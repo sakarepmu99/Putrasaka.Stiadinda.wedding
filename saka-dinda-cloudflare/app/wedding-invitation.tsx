@@ -164,7 +164,7 @@ export default function WeddingInvitation() {
     setPhase("opening");
     void playMusic();
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    openTimer.current = window.setTimeout(() => setPhase("open"), reduced ? 80 : 3650);
+    openTimer.current = window.setTimeout(() => setPhase("open"), reduced ? 80 : 5000);
   }
 
   function toggleMusic() {

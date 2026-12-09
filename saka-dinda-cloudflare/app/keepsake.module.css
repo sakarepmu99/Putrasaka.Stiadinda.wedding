@@ -1,39 +1,34 @@
-.stage {
- position:fixed; inset:0; z-index:100; display:grid; place-content:center; justify-items:center; gap:clamp(28px,7vh,70px); overflow:hidden; color:#ffebc7; text-align:center;
- background:radial-gradient(ellipse at 40% 32%,transparent 22%,#19030be0 100%),linear-gradient(105deg,#390510,#861327 15%,#400712 26%,#9e2033 39%,#490a16 53%,#811829 67%,#330612 83%,#681021);
-}
-.scene {perspective:950px;padding:28px 0 10px}
-.box {position:relative;width:min(72vw,310px,48vh);aspect-ratio:1.12;transform:rotateX(9deg) rotateZ(-2deg);transform-style:preserve-3d;border:5px ridge #b58657;border-radius:9px;background:#701b2d;box-shadow:0 7px #4e1020,0 14px #330913,6px 26px 25px #230610aa}
-.card,.face,.lining {position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;border-radius:5px;}
-.card,.lining {color:#643723;background:linear-gradient(120deg,#e6c69a,#fff1d9 42%,#dbbc92);box-shadow:inset 0 0 16px #74432888;font-family:Georgia,serif}
-.card {inset:7px;border:3px double #ad8452}
-.card i,.lining {font-size:clamp(21px,6vw,35px)}
-.card small,.face span:last-child {font-size:10px;letter-spacing:.18em}
-.lid {cursor:pointer;position:absolute;inset:-4px;width:calc(100% + 8px);height:calc(100% + 8px);padding:0;border:0;border-radius:8px;background:transparent;transform-style:preserve-3d;transform-origin:center top;transition:transform 1.1s cubic-bezier(.38,.05,.2,1)}
-.face,.lining {backface-visibility:hidden}
-.face {border:3px ridge #c39966;color:#f9dfab;background:linear-gradient(120deg,#64102833,#31081088),url('/assets/burgundy-embossed-paper-hd.webp') center/cover,#681226;box-shadow:inset 0 0 0 6px #55101d,inset 0 0 0 7px #b48a5c}
-.crest {display:grid;place-items:center;width:34%;aspect-ratio:1;border:3px double #d8b280;border-radius:50%;font:italic clamp(23px,7vw,39px) Georgia,serif;text-shadow:0 2px 2px #380711;background:#611423aa}
-.lining {transform:rotateX(180deg);border:5px ridge #ae865e}
-.guest {font-size:12px;letter-spacing:.045em}
-.guest strong {display:block;font:italic 24px Georgia,serif;margin-top:7px}
-
-.scene {perspective:850px;perspective-origin:48% 34%}
-.box {--depth:34px;--lid-depth:11px;transform:rotateX(37deg) rotateZ(-8deg) rotateY(-9deg);border:0;border-radius:4px;box-shadow:none;background:#461421;transition:transform 2s cubic-bezier(.22,.65,.25,1)}
-.box::before {content:"";position:absolute;inset:2%;background:#24040b;transform:translate3d(9px,15px,-39px);box-shadow:0 15px 26px 10px #22040ab0}
-.frontWall,.rightWall,.lip,.sideLip {position:absolute;display:block;pointer-events:none}
-.frontWall,.lip {top:100%;left:0;width:100%;height:var(--depth);transform-origin:top;transform:rotateX(-90deg);background:linear-gradient(#ab7860 0 2%,#67192b 7%,#521021 75%,#ac7654 80%,#350915 90%)}
-.rightWall,.sideLip {left:100%;top:0;width:var(--depth);height:100%;transform-origin:left;transform:rotateY(90deg);background:linear-gradient(90deg,#90513d,#420e1d 15%,#310814 93%,#81513e)}
-.tray {position:absolute;inset:0;border:5px ridge #b28a58;background:#461120;box-shadow:inset 3px 10px 16px #220510}
-.card {inset:8% 6% 7%;box-shadow:0 5px 7px #230711,inset 0 0 14px #bd946b66}
-.tray::after {content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#230711c9,#33162066 75%,transparent);transform-origin:top;transition:transform 2s ease,opacity 2s ease}
-.lid {inset:0;width:100%;height:100%;overflow:visible;transform:translateZ(1px);transition:transform 2.15s cubic-bezier(.36,.04,.17,1)}
-.face {transform:translateZ(var(--lid-depth));border-radius:5px}
-.lip,.sideLip {height:var(--lid-depth);transform:translateZ(var(--lid-depth)) rotateX(-90deg)}
-.sideLip {height:100%;width:var(--lid-depth);transform:translateZ(var(--lid-depth)) rotateY(90deg)}
-.lining {border-radius:4px;box-shadow:inset 0 0 0 5px #dcc099,inset 0 0 22px 5px #946f48}
-.stage[data-opening=true] .box {transform:translateY(4vh) rotateX(28deg) rotateZ(-3deg) rotateY(-5deg)}
-.stage[data-opening=true] .lid {transform:translateZ(1px) rotateX(110deg)}
-.stage[data-opening=true] .tray::after {transform:scaleY(.18);opacity:.4}
-.stage[data-opening=true] {animation:depart 3.58s ease both}
-@keyframes depart {0%,80%{opacity:1}100%{opacity:0}}
-@media(prefers-reduced-motion:reduce){.box,.lid,.tray::after{transition:none}.stage[data-opening=true]{animation:none}}
+.stage {position:fixed;inset:0;z-index:100;overflow:hidden;display:grid;place-items:center;color:#f9e2bd;text-align:center;background:#390712 url('/assets/bridal-velvet.webp') center/cover}
+.set {width:min(70vw,36vh,348px);aspect-ratio:1;perspective:950px;position:relative;transform:translateY(-3vh)}
+.case,.lid {transform-style:preserve-3d}
+.case {position:absolute;inset:0;transform:rotateX(36deg) rotateY(-4deg) rotateZ(-4deg);--outline:polygon(7% 0,93% 0,100% 7%,100% 93%,93% 100%,7% 100%,0 93%,0 7%)}
+.case::before {content:"";position:absolute;inset:2%;transform:translate3d(-4%,9%,-39px);background:#22050d;box-shadow:-12px 22px 24px 8px #22040dcc;border-radius:12%}
+.front,.side,.edge,.sideEdge {position:absolute;display:block;background:linear-gradient(#b14547,#7f1524 12%,#410b16 75%,#ac6756 85%,#410911);transform-origin:top}
+.front,.edge {top:99%;left:7%;width:86%;height:30px;transform:rotateX(-90deg)}
+.side,.sideEdge {left:99%;top:7%;height:86%;width:30px;transform-origin:left;transform:rotateY(90deg);background:linear-gradient(90deg,#852c33,#430b18 80%,#69232a)}
+.tray,.face,.inside,.invite,.note {position:absolute;inset:0;clip-path:var(--outline)}
+.tray {background:linear-gradient(135deg,#d2996a,#6d1526 5%,#a33e47 62%,#52101a);padding:5%}
+.invite,.note {inset:5%;display:grid;place-items:center}
+.invite {color:#f6d899;background:linear-gradient(#490816cc,#610f21bb),url('/assets/bridal-velvet.webp') center/cover;border:2px solid #ce9b66}
+.arch {width:77%;height:90%;border:3px double #d3a576;border-radius:48% 48% 2px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8%;box-shadow:0 0 0 4px #5c1623,0 0 0 5px #b58353}
+.arch i,.caption i {font:italic clamp(22px,6vw,42px) Georgia,serif}
+.arch small,.caption button {font:500 10px/1.5 sans-serif;letter-spacing:.13em}
+.note,.inside {color:#825831;background:linear-gradient(125deg,#c4a283,#fff0d4 34%,#efd5af 77%,#bd9571);font:italic 20px Georgia,serif}
+.lid {position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;background:transparent;overflow:visible;cursor:pointer;transform-origin:50% 1%;transform:translateZ(1px)}
+.face,.inside {display:grid;place-items:center;backface-visibility:hidden}
+.face {background:#731321 url('/assets/bridal-lid.webp') center/100% 100%;transform:translateZ(12px)}
+.inside {transform:rotateX(180deg);border:8px ridge #be9274}
+.edge {height:12px;transform:translateZ(12px) rotateX(-90deg)}
+.sideEdge {width:12px;transform:translateZ(12px) rotateY(90deg)}
+.caption {position:absolute;top:calc(47% + min(34vw,18vh,174px) + 18px);display:grid;justify-items:center;gap:6px;text-shadow:0 2px 6px #21040d}
+.caption button {color:inherit;background:transparent;border:0;cursor:pointer;text-transform:uppercase;padding:7px}
+.caption small {font-size:12px}
+.stage[data-opening=true] .caption {opacity:0;transition:opacity .4s}
+.stage[data-opening=true] .lid {transform:translateZ(1px) rotateX(112deg);transition:transform 1.85s cubic-bezier(.42,.06,.21,1)}
+.stage[data-opening=true] .note {transform:translateY(-105%);transition:transform 1.1s 1.6s ease-in-out}
+.stage[data-opening=true] .case {transform:rotateX(4deg);transition:transform 2.1s 1.55s ease-in-out}
+.stage[data-opening=true] .set {animation:enter 4.95s both}
+@keyframes enter {0%,45%{transform:translateY(-3vh) scale(1)}76%{transform:translateY(0) scale(1.48)}100%{transform:translateY(0) scale(3.4)}}
+.stage[data-opening=true] {animation:dissolve 4.95s both}
+@keyframes dissolve {0%,84%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.stage[data-opening=true],.stage[data-opening=true] .set{animation:none}.stage[data-opening=true] *{transition:none!important}}
