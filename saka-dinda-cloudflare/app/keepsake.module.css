@@ -16,7 +16,24 @@
 .lining {transform:rotateX(180deg);border:5px ridge #ae865e}
 .guest {font-size:12px;letter-spacing:.045em}
 .guest strong {display:block;font:italic 24px Georgia,serif;margin-top:7px}
-.stage[data-opening=true] .lid {transform:rotateX(117deg)}
-.stage[data-opening=true] {animation:depart 1.65s ease both}
-@keyframes depart {0%,76%{opacity:1}100%{opacity:0}}
-@media(prefers-reduced-motion:reduce){.lid{transition:none}.stage[data-opening=true]{animation:none}}
+
+.scene {perspective:850px;perspective-origin:48% 34%}
+.box {--depth:34px;--lid-depth:11px;transform:rotateX(37deg) rotateZ(-8deg) rotateY(-9deg);border:0;border-radius:4px;box-shadow:none;background:#461421;transition:transform 2s cubic-bezier(.22,.65,.25,1)}
+.box::before {content:"";position:absolute;inset:2%;background:#24040b;transform:translate3d(9px,15px,-39px);box-shadow:0 15px 26px 10px #22040ab0}
+.frontWall,.rightWall,.lip,.sideLip {position:absolute;display:block;pointer-events:none}
+.frontWall,.lip {top:100%;left:0;width:100%;height:var(--depth);transform-origin:top;transform:rotateX(-90deg);background:linear-gradient(#ab7860 0 2%,#67192b 7%,#521021 75%,#ac7654 80%,#350915 90%)}
+.rightWall,.sideLip {left:100%;top:0;width:var(--depth);height:100%;transform-origin:left;transform:rotateY(90deg);background:linear-gradient(90deg,#90513d,#420e1d 15%,#310814 93%,#81513e)}
+.tray {position:absolute;inset:0;border:5px ridge #b28a58;background:#461120;box-shadow:inset 3px 10px 16px #220510}
+.card {inset:8% 6% 7%;box-shadow:0 5px 7px #230711,inset 0 0 14px #bd946b66}
+.tray::after {content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#230711c9,#33162066 75%,transparent);transform-origin:top;transition:transform 2s ease,opacity 2s ease}
+.lid {inset:0;width:100%;height:100%;overflow:visible;transform:translateZ(1px);transition:transform 2.15s cubic-bezier(.36,.04,.17,1)}
+.face {transform:translateZ(var(--lid-depth));border-radius:5px}
+.lip,.sideLip {height:var(--lid-depth);transform:translateZ(var(--lid-depth)) rotateX(-90deg)}
+.sideLip {height:100%;width:var(--lid-depth);transform:translateZ(var(--lid-depth)) rotateY(90deg)}
+.lining {border-radius:4px;box-shadow:inset 0 0 0 5px #dcc099,inset 0 0 22px 5px #946f48}
+.stage[data-opening=true] .box {transform:translateY(4vh) rotateX(28deg) rotateZ(-3deg) rotateY(-5deg)}
+.stage[data-opening=true] .lid {transform:translateZ(1px) rotateX(110deg)}
+.stage[data-opening=true] .tray::after {transform:scaleY(.18);opacity:.4}
+.stage[data-opening=true] {animation:depart 3.58s ease both}
+@keyframes depart {0%,80%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.box,.lid,.tray::after{transition:none}.stage[data-opening=true]{animation:none}}
