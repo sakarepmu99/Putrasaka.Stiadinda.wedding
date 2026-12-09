@@ -70,6 +70,48 @@ function GiftAccountCard({ account }: { account: (typeof giftAccounts)[number] }
   </article>;
 }
 
+const giftAddress = "Jl. Rawa Bebek No.32, RT.7/RW.1, Pulo Gebang, Kec. Cakung, Kota Jakarta Timur, Daerah Khusus Ibukota Jakarta 13950";
+const giftDeliveryText = `Nama : Stia Dinda\nNo : 087878897345\nAlamat : ${giftAddress}`;
+
+function GiftDeliveryCard() {
+  const [status, setStatus] = useState("");
+
+  async function copyDelivery() {
+    try {
+      await navigator.clipboard.writeText(giftDeliveryText);
+    } catch {
+      const field = document.createElement("textarea");
+      const previousFocus = document.activeElement;
+      field.value = giftDeliveryText;
+      field.readOnly = true;
+      field.style.cssText = "position:fixed;top:0;left:-9999px";
+      document.body.appendChild(field);
+      try {
+        field.select();
+        if (!document.execCommand("copy")) throw new Error("Copy failed");
+      } catch {
+        setStatus("Gagal menyalin. Coba buka undangan di browser dan ketuk lagi.");
+        return;
+      } finally {
+        field.remove();
+        if (previousFocus instanceof HTMLElement) previousFocus.focus({ preventScroll: true });
+      }
+    }
+    setStatus("Data pengiriman disalin.");
+  }
+
+  return <article className="bank-card gift-delivery">
+    <p className="bank-label">KIRIM HADIAH</p>
+    <h3>Stia Family House</h3>
+    <address>{giftAddress}</address>
+    <div className="delivery-actions">
+      <a className="copy-button" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("Stia Family House, " + giftAddress)}`} target="_blank" rel="noopener noreferrer"><MapPin size={15} />Cari di Maps</a>
+      <button type="button" className="copy-button" onClick={copyDelivery}><Copy size={15} />Salin data pengiriman</button>
+    </div>
+    <p role="status" className="copy-note">{status}</p>
+  </article>;
+}
+
 export default function WeddingInvitation() {
   const [phase, setPhase] = useState<Phase>("sealed");
   const [guest, setGuest] = useState("Tamu Undangan");
@@ -311,8 +353,8 @@ export default function WeddingInvitation() {
       </section>
 
       <section id="hadiah" className="section gift-section nav-section">
-        <p className="eyebrow">A TOKEN OF LOVE</p><h2>Tanda kasih</h2><Ornament light /><p className="intro">Doa restu Anda adalah hadiah terindah. Jika berkenan, tanda kasih dapat disampaikan melalui rekening berikut.</p>
-        <div className="bank-cards">{giftAccounts.map((account) => <GiftAccountCard key={account.id} account={account} />)}</div>
+        <p className="eyebrow">A TOKEN OF LOVE</p><h2>Tanda kasih</h2><Ornament light /><p className="intro">Doa restu Anda adalah hadiah terindah. Jika berkenan, tanda kasih dapat disampaikan melalui transfer atau dikirim ke alamat berikut.</p>
+        <div className="bank-cards">{giftAccounts.map((account) => <GiftAccountCard key={account.id} account={account} />)}<GiftDeliveryCard /></div>
         <p className="gift-thanks">Terima kasih untuk setiap doa dan tanda kasih.</p>
       </section>
 

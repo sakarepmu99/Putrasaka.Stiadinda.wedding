@@ -554,3 +554,9 @@ svg{flex-shrink:0}
   .bottom-nav,.music-button,.guest-form,.photo-expand { backdrop-filter:none; }
   .bottom-nav { background-color:#301a27fa; }
 }
+
+.gift-delivery h3 {margin:6px 0 8px;font:italic 400 28px/1.2 var(--serif);color:#71481e}
+.gift-delivery address {font:normal 13px/1.65 var(--sans);color:#5c371a}
+.delivery-actions {display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.delivery-actions .copy-button {margin:0;min-height:44px;flex:1 1 auto;justify-content:center;text-decoration:none}
+.gift-delivery .copy-note:empty {margin:0}
