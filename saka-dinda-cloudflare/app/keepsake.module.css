@@ -1,0 +1,22 @@
+.stage {
+ position:fixed; inset:0; z-index:100; display:grid; place-content:center; justify-items:center; gap:clamp(28px,7vh,70px); overflow:hidden; color:#ffebc7; text-align:center;
+ background:radial-gradient(ellipse at 40% 32%,transparent 22%,#19030be0 100%),linear-gradient(105deg,#390510,#861327 15%,#400712 26%,#9e2033 39%,#490a16 53%,#811829 67%,#330612 83%,#681021);
+}
+.scene {perspective:950px;padding:28px 0 10px}
+.box {position:relative;width:min(72vw,310px,48vh);aspect-ratio:1.12;transform:rotateX(9deg) rotateZ(-2deg);transform-style:preserve-3d;border:5px ridge #b58657;border-radius:9px;background:#701b2d;box-shadow:0 7px #4e1020,0 14px #330913,6px 26px 25px #230610aa}
+.card,.face,.lining {position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;border-radius:5px;}
+.card,.lining {color:#643723;background:linear-gradient(120deg,#e6c69a,#fff1d9 42%,#dbbc92);box-shadow:inset 0 0 16px #74432888;font-family:Georgia,serif}
+.card {inset:7px;border:3px double #ad8452}
+.card i,.lining {font-size:clamp(21px,6vw,35px)}
+.card small,.face span:last-child {font-size:10px;letter-spacing:.18em}
+.lid {cursor:pointer;position:absolute;inset:-4px;width:calc(100% + 8px);height:calc(100% + 8px);padding:0;border:0;border-radius:8px;background:transparent;transform-style:preserve-3d;transform-origin:center top;transition:transform 1.1s cubic-bezier(.38,.05,.2,1)}
+.face,.lining {backface-visibility:hidden}
+.face {border:3px ridge #c39966;color:#f9dfab;background:linear-gradient(120deg,#64102833,#31081088),url('/assets/burgundy-embossed-paper-hd.webp') center/cover,#681226;box-shadow:inset 0 0 0 6px #55101d,inset 0 0 0 7px #b48a5c}
+.crest {display:grid;place-items:center;width:34%;aspect-ratio:1;border:3px double #d8b280;border-radius:50%;font:italic clamp(23px,7vw,39px) Georgia,serif;text-shadow:0 2px 2px #380711;background:#611423aa}
+.lining {transform:rotateX(180deg);border:5px ridge #ae865e}
+.guest {font-size:12px;letter-spacing:.045em}
+.guest strong {display:block;font:italic 24px Georgia,serif;margin-top:7px}
+.stage[data-opening=true] .lid {transform:rotateX(117deg)}
+.stage[data-opening=true] {animation:depart 1.65s ease both}
+@keyframes depart {0%,76%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.lid{transition:none}.stage[data-opening=true]{animation:none}}
