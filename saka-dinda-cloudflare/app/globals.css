@@ -106,7 +106,7 @@ svg{flex-shrink:0}
 .hero{height:100svh;min-height:640px;max-height:1000px;position:relative;text-align:center;background:transparent;isolation:isolate}
 .hero::before{content:'';position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,#1d101b15 0%,#21132008 35%,#24101f30 49%,#230c1dad 72%,#22111d91 100%)}
 .hero-copy{position:absolute;bottom:20%;left:6%;right:6%;z-index:1;color:#fff3df}
-.hero-copy>.eyebrow{font-size:10px;letter-spacing:.27em;color:#f3dfb9}
+.hero-copy>.eyebrow{font-size:10px;letter-spacing:.27em;color:#f5d8e3}
 .hero-names{display:flex;align-items:baseline;justify-content:center;gap:10px;font-family:var(--script);font-size:clamp(68px,16vw,101px);line-height:1.12;margin:14px 0 0;white-space:nowrap;text-shadow:0 3px 16px #17091266;color:#fff3df}
 .hero-names em{font-family:var(--serif);font-size:27px;color:#ebc991;margin:0 3px;line-height:1}
 .hero-copy .ornament{margin:16px auto 14px}
@@ -514,7 +514,7 @@ svg{flex-shrink:0}
   background: #473738 url("/assets/prewed/potret-pembuka.webp") center 38% / cover no-repeat;
 }
 .invitation .hero::before {
-  background: linear-gradient(180deg, transparent 32%, #351c220a 44%, #291217a8 70%, #251318f7 100%);
+  background: linear-gradient(180deg, #47132908 30%, #54162e19 44%, #471329b8 70%, #300c20f7 100%);
 }
 .invitation .hero-copy { bottom: 14%; }
 .invitation .hero-copy .ornament { margin: 8px auto; }

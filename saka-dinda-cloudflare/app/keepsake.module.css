@@ -1,8 +1,8 @@
 .stage {position:fixed;inset:0;z-index:100;display:grid;place-items:center;overflow:hidden;background:#29131a url('/assets/ember-paper.webp') center/cover}
-.sheet {position:relative;isolation:isolate;width:min(100%,max(55svh,420px));height:100%;overflow:hidden;background:#eddbc1;box-shadow:0 0 60px #18080dc4;container-type:inline-size}
+.sheet {position:relative;isolation:isolate;width:min(100%,max(55svh,420px));height:100%;overflow:hidden;background:#431226;box-shadow:0 0 60px #18080dc4;container-type:inline-size}
 .card,.folds,.folds>div,.frame {position:absolute;inset:0}
-.card {color:#62353f;text-align:center;background:radial-gradient(ellipse at 38% 28%,#fff5e2,#f0dfc6 62%,#d1b291)}
-.frame {inset:8% 7%;border:3px double #ac8157;border-radius:48% 48% 8px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.8rem;box-shadow:inset 0 0 0 6px #f5e5cb,inset 0 0 0 7px #b49771}
+.card {color:#f9e3e9;text-align:center;background:radial-gradient(ellipse at 34% 24%,#7d324c,#50172e 57%,#2f0f20)}
+.frame {inset:8% 7%;border:3px double #bf8696;border-radius:48% 48% 8px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.8rem;box-shadow:inset 0 0 0 6px #51192e,inset 0 0 0 7px #966274}
 .frame i {font:italic 500 clamp(36px,14cqw,76px)/1.12 "Cormorant Garamond",var(--serif);letter-spacing:-.028em}
 .frame em {font-size:.55em}.frame small,.caption {font:500 11px/1.5 var(--sans);letter-spacing:.08em}
 .folds {perspective:1350px}
@@ -10,13 +10,13 @@
 .left {clip-path:polygon(0 0,51% 50%,0 100%);transform-origin:left}
 .right {clip-path:polygon(100% 0,49% 50%,100% 100%);transform-origin:right}
 .bottom {clip-path:polygon(0 100%,50% 49%,100% 100%);transform-origin:bottom;background-image:linear-gradient(#3f1921aa,#230b1266),url('/assets/ember-paper.webp')}
-.top {clip-path:polygon(0 0,100% 0,50% 50.2%);transform-origin:50% 0;background:linear-gradient(155deg,#663439,#472127 30%,#34171d 64%)}
-.top::after,.bottom::after {content:"";position:absolute;inset:0;background:#c39a81;clip-path:polygon(0 0,.38% 0,50% 49.65%,99.62% 0,100% 0,50% 50.2%);opacity:.8}
+.top {clip-path:polygon(0 0,100% 0,50% 50.2%);transform-origin:50% 0;background:linear-gradient(155deg,#82364d,#591c34 34%,#351123 65%)}
+.top::after,.bottom::after {content:"";position:absolute;inset:0;background:#bd8998;clip-path:polygon(0 0,.38% 0,50% 49.65%,99.62% 0,100% 0,50% 50.2%);opacity:.8}
 .bottom::after {transform:rotate(180deg)}
-.glow {pointer-events:none;opacity:0;background:radial-gradient(ellipse 19% 17% at 50% 50%,#fff8e2,#ffdc9ff2 14%,#ffc97975 46%,transparent)}
+.glow {pointer-events:none;opacity:0;background:radial-gradient(ellipse 19% 17% at 50% 50%,#ffebef,#f5bbcbdf 14%,#c4769860 46%,transparent)}
 .seal {position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:clamp(90px,31cqw,155px);padding:0;background:transparent;border:0;cursor:pointer}
 .seal img {display:block;width:100%;filter:drop-shadow(1px 5px 4px #200b0caa)}
-.caption {position:absolute;inset:auto 5% max(5%,env(safe-area-inset-bottom));display:grid;justify-items:center;gap:4px;text-align:center;color:#f8e8cc;text-shadow:0 1px 4px #1d070d}
+.caption {position:absolute;inset:auto 5% max(5%,env(safe-area-inset-bottom));display:grid;justify-items:center;gap:4px;text-align:center;color:#f7e4ea;text-shadow:0 1px 4px #1d070d}
 .caption small {font-size:12px;overflow-wrap:anywhere}.caption button {padding:8px;background:transparent;border:0;color:inherit;font:inherit;cursor:pointer}
 .stage[data-opening=true] .caption {opacity:0;transition:opacity .45s}
 .stage[data-opening=true] .seal {animation:lift 3.25s cubic-bezier(.42,0,.21,1) both}
@@ -32,3 +32,34 @@
 .stage[data-opening=true] {animation:enter .8s 4.2s ease-in-out both}
 @keyframes enter {to{opacity:0}}
 @media(prefers-reduced-motion:reduce){.stage[data-opening=true],.stage[data-opening=true] *{animation:none!important;transition:none!important}}
+/* Fine paper grain stays fixed to each sheet as the folds turn. */
+.top::before,.card::before {
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:url('/assets/pearl-grain.webp') repeat 0 0/98px 98px;
+  mix-blend-mode:soft-light;opacity:.34;
+}
+.frame {background:radial-gradient(ellipse at 30% 15%,#aa5d7919,transparent 55%);text-shadow:0 1px 3px #390c24}
+.frame em,.frame small {color:#efcad6}
+.seal::after {
+  content:"";position:absolute;inset:0;pointer-events:none;background:#a23f66;mix-blend-mode:multiply;
+  mask:url('/assets/rose-stamp.webp') center/100% 100% no-repeat;
+}
+.relief {
+  position:absolute;inset:0;overflow:hidden;pointer-events:none;
+  -webkit-mask:url('/assets/petal-relief.webp') center/100% 100% no-repeat;
+  mask:url('/assets/petal-relief.webp') center/100% 100% no-repeat;
+}
+.relief::before {
+  content:"";position:absolute;inset:-50% -85%;
+  background:linear-gradient(128deg,transparent 41%,#e59bb449 46%,#ffdfebdd 49%,#fff1f5 50%,#e7a0b799 52%,transparent 59%);
+  animation:petalSweep 4.8s cubic-bezier(.42,0,.3,1) infinite;
+}
+@keyframes petalSweep {
+  0% {transform:translate3d(-33%,-18%,0)}
+  76%,100% {transform:translate3d(33%,18%,0)}
+}
+.stage[data-opening=true] .relief::before {animation:openingSweep 2.8s ease-out both}
+@keyframes openingSweep {
+  from {transform:translate3d(-26%,-16%,0)} to {transform:translate3d(32%,18%,0)}
+}
+@media(prefers-reduced-motion:reduce) {.relief::before {animation:none!important;opacity:.35}}
