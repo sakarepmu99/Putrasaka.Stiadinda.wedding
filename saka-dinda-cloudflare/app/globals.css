@@ -560,3 +560,8 @@ svg{flex-shrink:0}
 .delivery-actions {display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
 .delivery-actions .copy-button {margin:0;min-height:44px;flex:1 1 auto;justify-content:center;text-decoration:none}
 .gift-delivery .copy-note:empty {margin:0}
+
+.hero-copy,.closing .section-content,.desktop-panel .desktop-copy {container-type:inline-size}
+.invitation .hero-names {font-size:clamp(26px,10cqi,54px);gap:.14em;line-height:1.12}
+.invitation .closing-names,.desktop-panel .desktop-names {font-size:clamp(26px,9.6cqi,62px);line-height:1.16;text-wrap:balance}
+.invitation .nickname {font-size:clamp(40px,10vw,58px)}

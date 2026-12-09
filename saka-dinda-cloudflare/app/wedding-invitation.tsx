@@ -263,13 +263,13 @@ export default function WeddingInvitation() {
 
     {phase !== "open" && <EnvelopeCover opening={phase === "opening"} guest={guest} onOpen={openInvitation} />}
 
-    <div className="desktop-panel" aria-hidden="true"><VideoBackground {...motion.couple} enabled={motionReady} paused={motionPaused} minWidth={960} position="50% 28%" /><div className="desktop-copy"><p className="eyebrow">A NEW CHAPTER BEGINS</p><div className="desktop-monogram">S<span>&</span>D</div><Ornament light /><p className="desktop-names">Saka & Dinda</p><p>16 Januari 2027</p><span className="desktop-note">Satu janji. Satu langkah. Selamanya.</span></div></div>
+    <div className="desktop-panel" aria-hidden="true"><VideoBackground {...motion.couple} enabled={motionReady} paused={motionPaused} minWidth={960} position="50% 28%" /><div className="desktop-copy"><p className="eyebrow">A NEW CHAPTER BEGINS</p><div className="desktop-monogram">S<span>&</span>D</div><Ornament light /><p className="desktop-names">Putrasaka & Stia Dinda</p><p>16 Januari 2027</p><span className="desktop-note">Satu janji. Satu langkah. Selamanya.</span></div></div>
 
     {phase !== "sealed" && <div className="invitation-scene"><VideoBackground {...motion.couple} enabled={motionReady} paused={motionPaused} eager position="50% 34%" /></div>}
 
     <main className={`invitation ${phase === "sealed" ? "is-sealed" : phase === "open" ? "is-open" : "is-opening"}`} inert={phase !== "open"} aria-hidden={phase !== "open"}>
       <section id="beranda" className="hero nav-section">
-        <div className="hero-copy"><p className="eyebrow">THE WEDDING OF</p><h1 tabIndex={-1} ref={heroTitleRef} className="hero-names"><span>Saka</span><em>&</em><span>Dinda</span></h1><Ornament /><p className="hero-date">Sabtu, 16 Januari 2027</p><p className="hero-city">JAKARTA TIMUR</p></div>
+        <div className="hero-copy"><p className="eyebrow">THE WEDDING OF</p><h1 tabIndex={-1} ref={heroTitleRef} className="hero-names"><span>Putrasaka</span><em>&</em><span>Stia Dinda</span></h1><Ornament /><p className="hero-date">Sabtu, 16 Januari 2027</p><p className="hero-city">JAKARTA TIMUR</p></div>
         <a className="scroll-hint" href="#mempelai"><span>Sebuah awal untuk selamanya</span><ChevronDown size={22} strokeWidth={1.4} /><small>GULIR UNTUK MELIHAT UNDANGAN</small></a>
       </section>
 
@@ -285,13 +285,13 @@ export default function WeddingInvitation() {
         <p className="greeting">Assalamu’alaikum warahmatullahi wabarakatuh.</p>
         <p className="intro">Dengan memohon rahmat dan rida Allah SWT, kami mengundang Bapak/Ibu/Saudara/i untuk hadir dan memberikan doa restu dalam pernikahan kami.</p>
         <article className="couple-identity groom-identity">
-          <img className="identity-photo groom-photo" src={wedding.groom.photo} alt="Potret Saka menghadap kamera dalam busana krem" width={1024} height={1536} loading="lazy" decoding="async" />
-          <div className="identity-copy"><p className="identity-kicker">THE GROOM</p><p className="nickname">Saka</p><h3>{wedding.groom.name}</h3><p className="parent-label">Putra dari</p><p>Bapak {wedding.groom.father}<br />& Ibu {wedding.groom.mother}</p></div>
+          <img className="identity-photo groom-photo" src={wedding.groom.photo} alt="Potret Putrasaka menghadap kamera dalam busana krem" width={1024} height={1536} loading="lazy" decoding="async" />
+          <div className="identity-copy"><p className="identity-kicker">THE GROOM</p><p className="nickname">Putrasaka</p><h3>{wedding.groom.name}</h3><p className="parent-label">Putra dari</p><p>Bapak {wedding.groom.father}<br />& Ibu {wedding.groom.mother}</p></div>
         </article>
         <span className="couple-and" aria-hidden="true">&</span>
         <article className="couple-identity bride-identity">
-          <img className="identity-photo bride-photo" src={wedding.bride.photo} alt="Potret Dinda menghadap kamera dalam busana krem" width={1024} height={1536} loading="lazy" decoding="async" />
-          <div className="identity-copy"><p className="identity-kicker">THE BRIDE</p><p className="nickname">Dinda</p><h3>{wedding.bride.name}</h3><p className="parent-label">Putri dari</p><p>Bapak {wedding.bride.father}<br />& Ibu {wedding.bride.mother}</p></div>
+          <img className="identity-photo bride-photo" src={wedding.bride.photo} alt="Potret Stia Dinda menghadap kamera dalam busana krem" width={1024} height={1536} loading="lazy" decoding="async" />
+          <div className="identity-copy"><p className="identity-kicker">THE BRIDE</p><p className="nickname">Stia Dinda</p><h3>{wedding.bride.name}</h3><p className="parent-label">Putri dari</p><p>Bapak {wedding.bride.father}<br />& Ibu {wedding.bride.mother}</p></div>
         </article>
         <p className="couple-prayer">Semoga Allah menyatukan kami dalam kebaikan, serta menjadikan rumah tangga kami penuh ketenteraman, cinta, dan kasih sayang.</p>
       </section>
@@ -315,7 +315,7 @@ export default function WeddingInvitation() {
       <section id="galeri" className="section gallery-section">
         <p className="eyebrow">OUR MOMENTS</p><h2>Potret kebahagiaan</h2><Ornament />
         {gallery.length > 0 ? <>
-          <div className="gallery-lead"><span className="gallery-side-note" aria-hidden="true">A MOMENT, A LIFETIME</span><button className="gallery-feature" type="button" onClick={() => openPhoto(0)} aria-label="Perbesar foto utama prewedding Saka dan Dinda"><img src={gallery[0].src} alt={gallery[0].alt} width={1365} height={2048} loading="lazy" decoding="async" /><span className="photo-expand" aria-hidden="true"><ImageIcon size={15} strokeWidth={1.4} /></span></button></div>
+          <div className="gallery-lead"><span className="gallery-side-note" aria-hidden="true">A MOMENT, A LIFETIME</span><button className="gallery-feature" type="button" onClick={() => openPhoto(0)} aria-label="Perbesar foto utama prewedding Putrasaka dan Stia Dinda"><img src={gallery[0].src} alt={gallery[0].alt} width={1365} height={2048} loading="lazy" decoding="async" /><span className="photo-expand" aria-hidden="true"><ImageIcon size={15} strokeWidth={1.4} /></span></button></div>
           <p className="gallery-hint">Sentuh foto untuk memperbesar</p>
           <div className="gallery-grid">{gallery.slice(1).map((photo, index) => <button key={photo.src} type="button" onClick={() => openPhoto(index + 1)} aria-label={`Perbesar foto ${index + 2}`}><img src={photo.src} alt={photo.alt} width={1365} height={2048} loading="lazy" decoding="async" /></button>)}</div>
         </> : <div className="gallery-awaiting"><div className="empty-photo-frame" aria-hidden="true"><ImageIcon size={30} strokeWidth={1} /><span>S & D</span></div><p>Momen indah kami akan hadir di sini.</p></div>}
@@ -337,7 +337,7 @@ export default function WeddingInvitation() {
         <p className="eyebrow">WORDS FROM THE HEART</p><h2>Ucapan & doa</h2><Ornament /><p className="intro">Titipkan doa dan harapan baik untuk langkah baru kami.</p>
         <form className="guest-form" onSubmit={submitWish}>
           <label htmlFor="wish-name">Nama Anda</label><input id="wish-name" name="name" autoComplete="name" minLength={2} maxLength={80} placeholder="Nama Anda" value={wishName} onChange={(event) => setWishName(event.target.value)} required />
-          <label htmlFor="wish-message">Ucapan untuk Saka & Dinda</label><textarea id="wish-message" name="message" rows={4} minLength={2} maxLength={600} placeholder="Tuliskan ucapan dan doa terbaik Anda…" value={message} onChange={(event) => setMessage(event.target.value)} required /><span className="character-count">{message.length}/600</span>
+          <label htmlFor="wish-message">Ucapan untuk Putrasaka & Stia Dinda</label><textarea id="wish-message" name="message" rows={4} minLength={2} maxLength={600} placeholder="Tuliskan ucapan dan doa terbaik Anda…" value={message} onChange={(event) => setMessage(event.target.value)} required /><span className="character-count">{message.length}/600</span>
           <p className="public-note">Nama dan ucapan Anda akan tampil di buku ucapan.</p>
           <div className="honeypot" aria-hidden="true"><label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
           <button type="submit" className="button burgundy-button" disabled={wishBusy}><MessageCircle size={17} />{wishBusy ? "Mengirim…" : "Kirim ucapan"}</button>
@@ -358,7 +358,7 @@ export default function WeddingInvitation() {
         <p className="gift-thanks">Terima kasih untuk setiap doa dan tanda kasih.</p>
       </section>
 
-      <footer className="section closing"><div className="section-content"><Flower2 size={32} strokeWidth={1} aria-hidden="true" /><h2>Terima kasih</h2><p>Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir untuk memberikan doa restu.</p><p className="closing-greeting">Wassalamu’alaikum warahmatullahi wabarakatuh.</p><Ornament light /><span className="eyebrow">DENGAN PENUH KEBAHAGIAAN</span><p className="closing-names">Saka & Dinda</p><span className="closing-date">16 . 01 . 2027</span><a href="#beranda" className="back-top" aria-label="Kembali ke awal undangan"><ArrowUp size={17} strokeWidth={1.5} /></a></div></footer>
+      <footer className="section closing"><div className="section-content"><Flower2 size={32} strokeWidth={1} aria-hidden="true" /><h2>Terima kasih</h2><p>Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir untuk memberikan doa restu.</p><p className="closing-greeting">Wassalamu’alaikum warahmatullahi wabarakatuh.</p><Ornament light /><span className="eyebrow">DENGAN PENUH KEBAHAGIAAN</span><p className="closing-names">Putrasaka & Stia Dinda</p><span className="closing-date">16 . 01 . 2027</span><a href="#beranda" className="back-top" aria-label="Kembali ke awal undangan"><ArrowUp size={17} strokeWidth={1.5} /></a></div></footer>
 
       <WeddingMusic ref={audioRef} onPlaying={setMusicPlaying} onError={() => { setMusicError(true); setMusicPlaying(false); }} />
       <div className="music-controls"><button className="music-button motion-button" type="button" onClick={() => setMotionPaused((value) => !value)} aria-label={motionPaused ? "Putar latar video" : "Jeda latar video"} aria-pressed={!motionPaused} title={motionPaused ? "Putar video" : "Jeda video"}>{motionPaused ? <Play size={15} /> : <Pause size={15} />}</button><button className={musicPlaying ? "music-button playing" : "music-button"} type="button" onClick={toggleMusic} aria-label={musicPlaying ? "Matikan musik" : "Putar Beautiful in White"} aria-pressed={musicPlaying} title={musicPlaying ? "Matikan musik" : "Putar musik"}>{musicPlaying ? <Volume2 size={18} /> : <VolumeX size={18} />}</button>{musicError && <span role="status">Sentuh untuk memutar musik</span>}</div>
@@ -366,7 +366,7 @@ export default function WeddingInvitation() {
     </main>
 
     <small className="maker-credit">Made by Putrasaka</small>
-    <dialog className="photo-dialog" aria-label="Galeri foto prewedding Saka dan Dinda" ref={dialogRef} onKeyDown={(event) => { if (gallery.length > 1 && (event.key === "ArrowLeft" || event.key === "ArrowRight")) { event.preventDefault(); setLightbox((current) => (current + (event.key === "ArrowRight" ? 1 : gallery.length - 1)) % gallery.length); } }} onClick={(event) => { if (event.target === event.currentTarget) dialogRef.current?.close(); }}>
+    <dialog className="photo-dialog" aria-label="Galeri foto prewedding Putrasaka dan Stia Dinda" ref={dialogRef} onKeyDown={(event) => { if (gallery.length > 1 && (event.key === "ArrowLeft" || event.key === "ArrowRight")) { event.preventDefault(); setLightbox((current) => (current + (event.key === "ArrowRight" ? 1 : gallery.length - 1)) % gallery.length); } }} onClick={(event) => { if (event.target === event.currentTarget) dialogRef.current?.close(); }}>
       <button type="button" className="lightbox-close" onClick={() => dialogRef.current?.close()} aria-label="Tutup foto"><X size={23} /></button>
       {gallery[lightbox] && <img src={gallery[lightbox].src} alt={gallery[lightbox].alt} />}
       {gallery.length > 1 && <div className="lightbox-nav"><button type="button" onClick={() => setLightbox((lightbox + gallery.length - 1) % gallery.length)}>Sebelumnya</button><span>{lightbox + 1} / {gallery.length}</span><button type="button" onClick={() => setLightbox((lightbox + 1) % gallery.length)}>Berikutnya</button></div>}
