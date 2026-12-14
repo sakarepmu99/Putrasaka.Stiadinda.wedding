@@ -279,10 +279,10 @@ svg{flex-shrink:0}
 .gift-seal {
   display:block;
   flex:none;
-  width:clamp(48px,14.7vw,60px);
+  width:clamp(54px,16.9vw,69px);
   height:auto;
-  margin:-6px -5px 0 0;
-  filter:drop-shadow(0 1px 0 #551323) drop-shadow(0 3px 3px #59200f45);
+  margin:-8px -6px -4px 0;
+  filter:contrast(1.35) saturate(.83) drop-shadow(0 1px 1px #5a200f88) drop-shadow(0 4px 4px #65240640);
 }
 .gift-delivery .bank-top {margin-bottom:12px}
 .gift-delivery .bank-top h3 {margin-bottom:0;text-wrap:balance}

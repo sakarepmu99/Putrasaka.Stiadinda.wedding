@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowDown, ArrowUp, CalendarDays, Check, ChevronDown, ClipboardCheck, Copy, Flower2, Gift, Heart, ImageIcon, MapPin, MessageCircle, Volume2, VolumeX, X } from "lucide-react";
 import { gallery, giftAccounts, loveStory, marriageVerse, motion, wedding } from "@/lib/wedding-data";
 import VideoBackground from "./video-background";
@@ -40,43 +40,8 @@ function Countdown() {
   </div>;
 }
 
-function GiftSeal({ kind }: { kind: "envelope" | "parcel" }) {
-  const id = useId();
-  const foil = `url(#${id}-foil)`;
-  return (
-    <svg className="gift-seal" viewBox="0 0 72 72" aria-hidden="true" focusable="false">
-      <defs>
-        <linearGradient id={`${id}-foil`} x1="0" y1="0" x2=".65" y2="1">
-          <stop stopColor="#bf8643" /><stop offset=".26" stopColor="#ffedbb" />
-          <stop offset=".52" stopColor="#efc47e" /><stop offset=".72" stopColor="#ffe9b9" />
-          <stop offset="1" stopColor="#c38a44" />
-        </linearGradient>
-        <radialGradient id={`${id}-wax`} cx=".36" cy=".25" r=".82">
-          <stop stopColor="#9e3745" /><stop offset=".54" stopColor="#72192c" />
-          <stop offset=".84" stopColor="#530e1b" /><stop offset="1" stopColor="#360910" />
-        </radialGradient>
-        <linearGradient id={`${id}-rim`} x2=".55" y2="1">
-          <stop stopColor="#5f1122" /><stop offset=".19" stopColor="#d88776" />
-          <stop offset=".37" stopColor="#902735" /><stop offset=".74" stopColor="#53101d" />
-          <stop offset=".91" stopColor="#a34243" /><stop offset="1" stopColor="#480915" />
-        </linearGradient>
-      </defs>
-      <path d="M35 2C44 2 45 5 52 6Q64 9 65 19C66 26 71 28 70 37S67 47 65 53Q62 64 51 65C44 66 42 70 35 70S24 67 18 65Q8 63 6 52C5 45 1 44 2 34C2 26 5 24 7 17Q10 7 21 6C27 5 28 2 35 2Z" fill={`url(#${id}-rim)`} stroke="#5c1120" strokeWidth=".9" />
-      <circle cx="36" cy="36" r="29.7" fill={`url(#${id}-wax)`} stroke="#4d0e18" strokeWidth="1.3" />
-      <circle cx="36" cy="36" r="27" stroke={foil} strokeWidth=".95" fill="none" />
-      <path fill={foil} d="M36 11l1.2 3.3 3.3 1.2-3.3 1.2L36 20l-1.2-3.3-3.3-1.2 3.3-1.2zM36 53l1.1 2.9L40 57l-2.9 1.1L36 61l-1.1-2.9L32 57l2.9-1.1z" />
-      <g fill="none" stroke={foil} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-        {kind === "envelope" ? <>
-          <rect x="17.5" y="24" width="37" height="25" rx="2.6" />
-          <path d="M19 25l17 13 17-13M19 48l12.5-11M53 48L40.5 37" />
-          <path d="M36 43C34 41 27.5 37 29 33c1.2-3.3 5.1-3.4 7-.8 1.9-2.6 5.8-2.5 7 .8 1.5 4-5 8-7 10Z" stroke="#731a2b" strokeWidth="2.8" fill={foil} />
-        </> : <>
-          <rect x="19" y="29" width="34" height="6.5" rx="1.2" />
-          <path d="M22 36v12q0 2 2 2h24q2 0 2-2V36M33 30v19m6-19v19M36 29C21 29 22 19 28 20q5 1 8 9C51 29 50 19 44 20q-5 1-8 9Z" />
-        </>}
-      </g>
-    </svg>
-  );
+function GiftSeal() {
+  return <img className="gift-seal" src="/assets/rose-stamp.webp" width={318} height={320} alt="S & D" draggable={false} />;
 }
 
 function GiftAccountCard({ account }: { account: (typeof giftAccounts)[number] }) {
@@ -104,7 +69,7 @@ function GiftAccountCard({ account }: { account: (typeof giftAccounts)[number] }
   }
 
   return <article className="bank-card" aria-label={`Hadiah melalui rekening ${account.beneficiary}`}>
-    <div className="bank-top"><strong>{account.bank}</strong><GiftSeal kind="envelope" /></div>
+    <div className="bank-top"><strong>{account.bank}</strong><GiftSeal /></div>
     <p className="bank-label">NOMOR REKENING</p>
     <input ref={accountRef} className="account-number" readOnly aria-label={`Nomor rekening ${account.bank} atas nama ${account.beneficiary}`} value={account.account} />
     <p className="bank-label beneficiary-label">ATAS NAMA</p><p className="beneficiary">{account.beneficiary}</p>
@@ -149,7 +114,7 @@ function GiftDeliveryCard() {
         <p className="bank-label">KIRIM HADIAH</p>
         <h3>Stia Family House</h3>
       </div>
-      <GiftSeal kind="parcel" />
+      <GiftSeal />
     </div>
     <address>{giftAddress}</address>
     <div className="delivery-actions">
