@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { preparePaper } from "./paper-motion";
+import { wedding } from "@/lib/wedding-data";
 import styles from "./keepsake.module.css";
 
 const turnStart = 4.25;
@@ -78,7 +79,7 @@ export default function EnvelopeCover({ opening, guest, onOpen }: { opening: boo
   return <div className={styles.stage} data-opening={opening}>
     <div className={styles.sheet}>
       <div className={styles.card} aria-hidden="true"><div className={styles.frame}>
-        <small>THE WEDDING OF</small><i>Putrasaka <em>&amp;</em> Stia Dinda</i><small>16 Januari 2027</small>
+        <small>THE WEDDING OF</small><i>Putrasaka <em>&amp;</em> Stia Dinda</i><small>{wedding.dateLabel}</small>
       </div></div>
       <canvas className={styles.paper} ref={canvasRef} aria-hidden="true" />
       <div className={styles.folds} aria-hidden="true">

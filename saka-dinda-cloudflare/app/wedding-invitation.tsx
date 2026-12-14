@@ -18,6 +18,10 @@ const navItems = [
   { id: "hadiah", label: "Hadiah", icon: Gift },
 ];
 
+function CoupleNames() {
+  return <><span>Putrasaka</span> <em>&amp;</em> <span>Stia Dinda</span></>;
+}
+
 function Ornament({ light = false }: { light?: boolean }) {
   return <div className={`ornament${light ? " light" : ""}`} aria-hidden="true"><span /><svg viewBox="0 0 80 24"><path d="M4 12c12-11 22-11 36 0C54 1 64 1 76 12M4 12c12 11 22 11 36 0 14 11 24 11 36 0M30 12l10-8 10 8-10 8z" /></svg><span /></div>;
 }
@@ -263,13 +267,13 @@ export default function WeddingInvitation() {
 
     {phase !== "open" && <EnvelopeCover opening={phase === "opening"} guest={guest} onOpen={openInvitation} />}
 
-    <div className="desktop-panel" aria-hidden="true"><VideoBackground {...motion.couple} enabled={motionReady} paused={motionPaused} minWidth={960} position="50% 28%" /><div className="desktop-copy"><p className="eyebrow">A NEW CHAPTER BEGINS</p><div className="desktop-monogram">S<span>&</span>D</div><Ornament light /><p className="desktop-names">Putrasaka & Stia Dinda</p><p>16 Januari 2027</p><span className="desktop-note">Satu janji. Satu langkah. Selamanya.</span></div></div>
+    <div className="desktop-panel" aria-hidden="true"><VideoBackground {...motion.couple} enabled={motionReady} paused={motionPaused} minWidth={960} position="50% 28%" /><div className="desktop-copy"><p className="eyebrow">A NEW CHAPTER BEGINS</p><div className="desktop-monogram">S<span>&</span>D</div><Ornament light /><p className="desktop-names couple-names"><CoupleNames /></p><p className="desktop-date">{wedding.dateLabel}</p><span className="desktop-note">Satu janji. Satu langkah. Selamanya.</span></div></div>
 
     {phase !== "sealed" && <div className="invitation-scene"><VideoBackground {...motion.couple} enabled={motionReady} paused={motionPaused} eager position="50% 34%" /></div>}
 
     <main className={`invitation ${phase === "sealed" ? "is-sealed" : phase === "open" ? "is-open" : "is-opening"}`} inert={phase !== "open"} aria-hidden={phase !== "open"}>
       <section id="beranda" className="hero nav-section">
-        <div className="hero-copy"><p className="eyebrow">THE WEDDING OF</p><h1 tabIndex={-1} ref={heroTitleRef} className="hero-names"><span>Putrasaka</span><em>&</em><span>Stia Dinda</span></h1><Ornament /><p className="hero-date">Sabtu, 16 Januari 2027</p><p className="hero-city">JAKARTA TIMUR</p></div>
+        <div className="hero-copy"><p className="eyebrow">THE WEDDING OF</p><h1 tabIndex={-1} ref={heroTitleRef} className="hero-names couple-names"><CoupleNames /></h1><Ornament /><p className="hero-date">{wedding.dateLabel}</p><p className="hero-city">JAKARTA TIMUR</p></div>
         <a className="scroll-hint" href="#mempelai"><span>Sebuah awal untuk selamanya</span><ChevronDown size={22} strokeWidth={1.4} /><small>GULIR UNTUK MELIHAT UNDANGAN</small></a>
       </section>
 
@@ -300,7 +304,7 @@ export default function WeddingInvitation() {
         <p className="eyebrow">SAVE THE DATE</p><h2>Hari bahagia kami</h2><Ornament light />
         <div className="event-date"><span>SABTU</span><strong>16</strong><span>JANUARI<br /><b>2027</b></span></div>
         <p className="countdown-caption">Menghitung hari menuju janji suci</p><Countdown />
-        <div className="event-list"><article><span className="event-number">01</span><div><h3>Akad Nikah</h3><p className="event-time">09.00 - 10.00 <small>WIB</small></p><p>Sabtu, 16 Januari 2027</p></div><Heart size={25} strokeWidth={1} aria-hidden="true" /></article><article><span className="event-number">02</span><div><h3>Resepsi</h3><p className="event-time">13.00 - 15.00 <small>WIB</small></p><p>Sabtu, 16 Januari 2027</p></div><Flower2 size={25} strokeWidth={1} aria-hidden="true" /></article></div>
+        <div className="event-list"><article><span className="event-number">01</span><div><h3>Akad Nikah</h3><p className="event-time">09.00 - 10.00 <small>WIB</small></p><p>{wedding.dateLabel}</p></div><Heart size={25} strokeWidth={1} aria-hidden="true" /></article><article><span className="event-number">02</span><div><h3>Resepsi</h3><p className="event-time">13.00 - 15.00 <small>WIB</small></p><p>{wedding.dateLabel}</p></div><Flower2 size={25} strokeWidth={1} aria-hidden="true" /></article></div>
         <div className="venue"><MapPin size={23} strokeWidth={1.4} aria-hidden="true" /><h3>{wedding.venue}</h3><p className="venue-search-note">(Search on maps)</p><p>{wedding.address}</p><a className="button cream-button" href={wedding.mapUrl} target="_blank" rel="noopener noreferrer"><MapPin size={16} /> Buka Google Maps</a><a className="calendar-link" href="/assets/saka-dinda-wedding.ics" download><CalendarDays size={15} /> Simpan ke kalender</a></div>
       </section>
 
@@ -360,7 +364,7 @@ export default function WeddingInvitation() {
 
       <footer className="section closing">
         <div className="section-content">
-          <Flower2 size={32} strokeWidth={1} aria-hidden="true" /><h2>Terima kasih</h2><p>Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir untuk memberikan doa restu.</p><p className="closing-greeting">Wassalamu’alaikum warahmatullahi wabarakatuh.</p><Ornament light /><span className="eyebrow">DENGAN PENUH KEBAHAGIAAN</span><p className="closing-names">Putrasaka & Stia Dinda</p><span className="closing-date">16 . 01 . 2027</span>
+          <Flower2 size={32} strokeWidth={1} aria-hidden="true" /><h2>Terima kasih</h2><p>Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir untuk memberikan doa restu.</p><p className="closing-greeting">Wassalamu’alaikum warahmatullahi wabarakatuh.</p><Ornament light /><span className="eyebrow">DENGAN PENUH KEBAHAGIAAN</span><p className="closing-names couple-names"><CoupleNames /></p><span className="closing-date">{wedding.dateLabel}</span>
           <figure className="closing-quote" lang="en">
             <blockquote>“Love does not consist of gazing at each other, but in looking outward together in the same direction.”</blockquote>
             <figcaption>Antoine de Saint-Exupéry</figcaption>

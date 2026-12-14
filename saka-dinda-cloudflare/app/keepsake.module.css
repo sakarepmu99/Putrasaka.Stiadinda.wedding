@@ -16,8 +16,8 @@
   text-shadow: 0 1px 3px #2a0815a6;
 }
 .frame i {
-  font: italic 500 min(14cqw, 7.3svh, 76px)/1.04 "Cormorant Garamond", var(--serif);
-  letter-spacing: -.027em;
+  font: italic 550 min(14cqw, 7.3svh, 76px)/1.04 var(--serif);
+  letter-spacing: var(--name-tracking);
   white-space: nowrap;
 }
 .frame em {
@@ -40,13 +40,14 @@
 .frame small:first-child {
   color: #efd4a2;
   font-size: clamp(9px, 2.5cqw, 12px);
-  letter-spacing: .24em;
-  padding-left: .24em;
+  letter-spacing: var(--label-tracking);
+  padding-left: var(--label-tracking);
 }
 .frame small:last-child {
   color: #fae6c5;
-  font: 400 clamp(14px, 4.1cqw, 21px)/1.3 var(--serif);
-  letter-spacing: .045em;
+  font: 550 var(--date-size)/1.35 var(--serif);
+  letter-spacing: .025em;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 .folds {perspective:1350px}
 .left,.right,.bottom,.top {
@@ -60,7 +61,7 @@
 .seal {position:absolute;top:45.3%;left:50%;transform:translate(-50%,-50%);width:clamp(90px,31cqw,155px);padding:0;background:transparent;border:0;cursor:pointer}
 .seal img {display:block;width:100%;filter:drop-shadow(1px 5px 4px #200b0caa)}
 .caption {position:absolute;inset:auto 5% max(5%,env(safe-area-inset-bottom));display:grid;justify-items:center;gap:4px;text-align:center;color:#fff1da;text-shadow:0 1px 4px #1d070d}
-.caption small {font-size:12px;overflow-wrap:anywhere}.caption button {padding:8px;background:transparent;border:0;color:inherit;font:inherit;cursor:pointer}
+.caption small {font:550 clamp(17px,4.7cqw,22px)/1.25 var(--serif);letter-spacing:.015em;text-wrap:balance;overflow-wrap:anywhere}.caption button {padding:8px;background:transparent;border:0;color:inherit;font:inherit;cursor:pointer}
 .stage[data-opening=true] .caption {opacity:0;transition:opacity .45s}
 .stage[data-opening=true] .seal {animation:lift 3.25s cubic-bezier(.42,0,.21,1) both}
 @keyframes lift {0%,14%{transform:translate(-50%,-50%)}68%{opacity:1;transform:translate(-50%,-84%) scale(1.07)}100%{opacity:0;transform:translate(-50%,-140%) scale(1.13)}}
