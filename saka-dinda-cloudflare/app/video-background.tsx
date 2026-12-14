@@ -6,7 +6,6 @@ type Props = {
   src: string;
   poster: string;
   enabled: boolean;
-  paused: boolean;
   className?: string;
   minWidth?: number;
   position?: string;
@@ -14,7 +13,7 @@ type Props = {
 };
 
 /** Decorative video: stays silent, loads near the viewport, and has a photo fallback. */
-export default function VideoBackground({ src, poster, enabled, paused, className = "", minWidth = 0, position = "50% 40%", eager = false }: Props) {
+export default function VideoBackground({ src, poster, enabled, className = "", minWidth = 0, position = "50% 40%", eager = false }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [visible, setVisible] = useState(false);
@@ -22,7 +21,7 @@ export default function VideoBackground({ src, poster, enabled, paused, classNam
   const [hasSource, setHasSource] = useState(false);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
-  const canPlay = enabled && visible && wideEnough && !paused && !failed;
+  const canPlay = enabled && visible && wideEnough && !failed;
 
   useEffect(() => {
     if (!minWidth) return;
@@ -60,6 +59,6 @@ export default function VideoBackground({ src, poster, enabled, paused, classNam
 
   return <div ref={containerRef} className={`motion-backdrop ${className}`} aria-hidden="true">
     <img className="motion-poster" src={poster} alt="" width={720} height={1280} loading={eager ? "eager" : "lazy"} decoding="async" style={{ objectPosition: position }} />
-    {hasSource && !failed && <video ref={videoRef} className={`motion-video${ready ? " ready" : ""}`} src={src} poster={poster} muted loop playsInline preload="none" tabIndex={-1} style={{ objectPosition: position }} onPlaying={() => setReady(true)} onError={() => { setFailed(true); setReady(false); }} />}
+    {hasSource && !failed && <video ref={videoRef} className={`motion-video${ready ? " ready" : ""}`} src={src} poster={poster} muted autoPlay loop playsInline tabIndex={-1} style={{ objectPosition: position }} onPlaying={() => setReady(true)} onError={() => { setFailed(true); setReady(false); }} />}
   </div>;
 }

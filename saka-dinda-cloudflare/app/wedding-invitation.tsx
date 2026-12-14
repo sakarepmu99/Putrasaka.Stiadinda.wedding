@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
-import { ArrowDown, ArrowUp, CalendarDays, Check, ChevronDown, ClipboardCheck, Copy, Flower2, Gift, Heart, ImageIcon, MapPin, MessageCircle, Pause, Play, Volume2, VolumeX, X } from "lucide-react";
+import { ArrowDown, ArrowUp, CalendarDays, Check, ChevronDown, ClipboardCheck, Copy, Flower2, Gift, Heart, ImageIcon, MapPin, MessageCircle, Volume2, VolumeX, X } from "lucide-react";
 import { gallery, giftAccounts, loveStory, marriageVerse, motion, wedding } from "@/lib/wedding-data";
 import VideoBackground from "./video-background";
 import EnvelopeCover, { openingDurationMs } from "./envelope-cover";
@@ -166,7 +166,6 @@ export default function WeddingInvitation() {
   const [active, setActive] = useState("beranda");
   const [musicPlaying, setMusicPlaying] = useState(false);
   const [musicError, setMusicError] = useState(false);
-  const [motionPaused, setMotionPaused] = useState(true);
   const [motionReady, setMotionReady] = useState(false);
   const [name, setName] = useState("");
   const [attendance, setAttendance] = useState<"yes" | "no">("yes");
@@ -195,15 +194,6 @@ export default function WeddingInvitation() {
     const timer = window.setTimeout(() => setMotionReady(true), 250);
     return () => window.clearTimeout(timer);
   }, [phase]);
-
-  useEffect(() => {
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-    const update = () => setMotionPaused(reduced.matches || connection?.saveData === true);
-    update();
-    reduced.addEventListener("change", update);
-    return () => reduced.removeEventListener("change", update);
-  }, []);
 
   useEffect(() => {
     const recipient = new URLSearchParams(window.location.search).get("to")?.trim().slice(0, 80);
@@ -311,9 +301,9 @@ export default function WeddingInvitation() {
 
     {phase !== "open" && <EnvelopeCover opening={phase === "opening"} guest={guest} onOpen={openInvitation} />}
 
-    <div className="desktop-panel" aria-hidden="true"><VideoBackground {...motion.couple} enabled={motionReady} paused={motionPaused} minWidth={960} position="50% 28%" /><div className="desktop-copy"><p className="eyebrow">A NEW CHAPTER BEGINS</p><div className="desktop-monogram">S<span>&</span>D</div><Ornament light /><p className="desktop-names couple-names"><CoupleNames /></p><p className="desktop-date">{wedding.dateLabel}</p><span className="desktop-note">Satu janji. Satu langkah. Selamanya.</span></div></div>
+    <div className="desktop-panel" aria-hidden="true"><VideoBackground {...motion.couple} enabled={motionReady} minWidth={960} position="50% 28%" /><div className="desktop-copy"><p className="eyebrow">A NEW CHAPTER BEGINS</p><div className="desktop-monogram">S<span>&</span>D</div><Ornament light /><p className="desktop-names couple-names"><CoupleNames /></p><p className="desktop-date">{wedding.dateLabel}</p><span className="desktop-note">Satu janji. Satu langkah. Selamanya.</span></div></div>
 
-    {phase !== "sealed" && <div className="invitation-scene"><VideoBackground {...motion.couple} enabled={motionReady} paused={motionPaused} eager position="50% 34%" /></div>}
+    {phase !== "sealed" && <div className="invitation-scene"><VideoBackground {...motion.couple} enabled={motionReady} eager position="50% 34%" /></div>}
 
     <main className={`invitation ${phase === "sealed" ? "is-sealed" : phase === "open" ? "is-open" : "is-opening"}`} inert={phase !== "open"} aria-hidden={phase !== "open"}>
       <section id="beranda" className="hero nav-section">
@@ -420,7 +410,7 @@ export default function WeddingInvitation() {
       </footer>
 
       <WeddingMusic ref={audioRef} onPlaying={setMusicPlaying} onError={() => { setMusicError(true); setMusicPlaying(false); }} />
-      <div className="music-controls"><button className="music-button motion-button" type="button" onClick={() => setMotionPaused((value) => !value)} aria-label={motionPaused ? "Putar latar video" : "Jeda latar video"} aria-pressed={!motionPaused} title={motionPaused ? "Putar video" : "Jeda video"}>{motionPaused ? <Play size={15} /> : <Pause size={15} />}</button><button className={musicPlaying ? "music-button playing" : "music-button"} type="button" onClick={toggleMusic} aria-label={musicPlaying ? "Matikan musik" : "Putar Beautiful in White"} aria-pressed={musicPlaying} title={musicPlaying ? "Matikan musik" : "Putar musik"}>{musicPlaying ? <Volume2 size={18} /> : <VolumeX size={18} />}</button>{musicError && <span role="status">Sentuh untuk memutar musik</span>}</div>
+      <div className="music-controls"><button className={musicPlaying ? "music-button playing" : "music-button"} type="button" onClick={toggleMusic} aria-label={musicPlaying ? "Matikan musik" : "Putar Beautiful in White"} aria-pressed={musicPlaying} title={musicPlaying ? "Matikan musik" : "Putar musik"}>{musicPlaying ? <Volume2 size={18} /> : <VolumeX size={18} />}</button>{musicError && <span role="status">Sentuh untuk memutar musik</span>}</div>
       <nav className="bottom-nav" aria-label="Navigasi undangan">{navItems.map(({ id, label, icon: Icon }) => <a key={id} href={`#${id}`} className={active === id ? "active" : ""} aria-current={active === id ? "location" : undefined}><Icon size={19} strokeWidth={1.5} /><span>{label}</span></a>)}</nav>
     </main>
 

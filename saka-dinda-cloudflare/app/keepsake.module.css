@@ -60,8 +60,66 @@
 .glow {pointer-events:none;opacity:0;background:radial-gradient(ellipse 19% 17% at 50% 50%,#fff4db,#f5d397c9 14%,#d3a46349 46%,transparent)}
 .seal {position:absolute;top:45.3%;left:50%;transform:translate(-50%,-50%);width:clamp(90px,31cqw,155px);padding:0;background:transparent;border:0;cursor:pointer}
 .seal img {display:block;width:100%;filter:drop-shadow(1px 5px 4px #200b0caa)}
-.caption {position:absolute;inset:auto 5% max(5%,env(safe-area-inset-bottom));display:grid;justify-items:center;gap:4px;text-align:center;color:#fff1da;text-shadow:0 1px 4px #1d070d}
-.caption small {font:550 clamp(17px,4.7cqw,22px)/1.25 var(--serif);letter-spacing:.015em;text-wrap:balance;overflow-wrap:anywhere}.caption button {padding:8px;background:transparent;border:0;color:inherit;font:inherit;cursor:pointer}
+.caption {
+  position: absolute;
+  inset: 73% 5% auto;
+  transform: translateY(-50%);
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  color: #fff5df;
+  text-shadow: 0 1px 4px #20030f;
+}
+.caption::before {
+  content: "";
+  position: absolute;
+  inset: -28px -14% -22px;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(ellipse closest-side, #3d0917b3 23%, #410a199c 57%, #410a1900);
+}
+.caption small {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  color: #efcf98;
+  font: 500 11px/1.5 var(--sans);
+  letter-spacing: .1em;
+}
+.caption small::before,.caption small::after {
+  content: "";
+  width: 34px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #e7bf7b);
+}
+.caption small::after { transform: scaleX(-1); }
+.guest {
+  max-width: 100%;
+  margin: 4px 0;
+  font: 600 clamp(21px,6.2cqw,30px)/1.17 var(--serif);
+  letter-spacing: .005em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  text-shadow: 0 1px 3px #2c010c, 0 2px 9px #260009;
+}
+.caption button {
+  border: 0;
+  background: transparent;
+  padding: 10px 12px;
+  font: 500 11px/1.5 var(--sans);
+  letter-spacing: .035em;
+  color: #f9dfb5;
+  text-shadow: inherit;
+  cursor: pointer;
+}
+@media (max-height:540px) {
+  .caption {top:76%}
+  .guest {font-size: clamp(16px,4.9svh,22px)}
+  .caption button {padding-block:4px}
+  .seal {width:min(28cqw,27svh)}
+}
 .stage[data-opening=true] .caption {opacity:0;transition:opacity .45s}
 .stage[data-opening=true] .seal {animation:lift 3.25s cubic-bezier(.42,0,.21,1) both}
 @keyframes lift {0%,14%{transform:translate(-50%,-50%)}68%{opacity:1;transform:translate(-50%,-84%) scale(1.07)}100%{opacity:0;transform:translate(-50%,-140%) scale(1.13)}}

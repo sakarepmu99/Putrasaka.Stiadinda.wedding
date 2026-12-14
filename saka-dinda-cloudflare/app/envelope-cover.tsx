@@ -86,7 +86,11 @@ export default function EnvelopeCover({ opening, guest, onOpen }: { opening: boo
         <div className={styles.left}><span className={styles.relief}/></div><div className={styles.right}><span className={styles.relief}/></div><div className={styles.bottom}><span className={styles.relief}/></div><div className={styles.top}/><div className={styles.glow}/>
       </div>
       <button className={styles.seal} disabled={opening} onClick={onOpen} aria-label="Buka undangan Putrasaka dan Stia Dinda"><img ref={waxRef} src="/assets/rose-stamp.webp" alt="" draggable={false}/></button>
-      <div className={styles.caption}><small>Kepada Yth. {guest}</small><button disabled={opening} onClick={onOpen}>Ketuk segel untuk membuka</button></div>
+      <div className={styles.caption}>
+        <small>Kepada Yth.</small>
+        <bdi className={styles.guest}>{guest}</bdi>
+        <button disabled={opening} onClick={onOpen}>Ketuk segel untuk membuka</button>
+      </div>
     </div>
   </div>;
 }
