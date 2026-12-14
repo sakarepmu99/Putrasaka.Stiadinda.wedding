@@ -323,9 +323,11 @@ export default function WeddingInvitation() {
 
       <section id="ayat" className="section verse-section">
         <p className="eyebrow">DALAM CINTA & RAHMAT-NYA</p><h2>Satu janji suci</h2><Ornament light />
-        <p className="verse-arabic" lang="ar" dir="rtl">وَجَعَلَ بَيْنَكُمْ مَّوَدَّةً وَّرَحْمَةً</p>
-        <blockquote className="verse-translation"><p>“{marriageVerse.translationExcerpt}”</p></blockquote>
-        <a className="verse-reference" href={marriageVerse.source} target="_blank" rel="noopener noreferrer" aria-label="Baca Surah Ar-Rum ayat 21 selengkapnya di Qur’an Kemenag">Petikan {marriageVerse.reference}</a>
+        <p className="verse-arabic" lang="ar" dir="rtl">{marriageVerse.arabic}</p>
+        <blockquote className="verse-translation" cite={marriageVerse.source}>
+          <p>“Di antara tanda-tanda (kebesaran)-Nya ialah bahwa Dia menciptakan pasangan-pasangan untukmu dari (jenis) dirimu sendiri agar kamu merasa tenteram kepadanya. {marriageVerse.translationExcerpt} Sesungguhnya pada yang demikian itu benar-benar terdapat tanda-tanda (kebesaran Allah) bagi kaum yang berpikir.”</p>
+        </blockquote>
+        <a className="verse-reference" href={marriageVerse.source} target="_blank" rel="noopener noreferrer" aria-label="Baca Surah Ar-Rum ayat 21 di Qur’an Kemenag">{marriageVerse.reference}</a>
       </section>
 
       <section id="mempelai" className="section couple-section">

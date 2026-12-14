@@ -127,11 +127,36 @@ svg{flex-shrink:0}
 @keyframes scrollHint{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
 .is-opening .hero-copy{animation:letterReveal 1.4s ease-out 1.9s both}
 @keyframes letterReveal{from{transform:translateY(12px);opacity:.5}to{transform:translateY(0);opacity:1}}
-.verse-section{padding-top:90px;padding-bottom:90px}
-.verse-section::before{background:linear-gradient(180deg,#22111d91,#301422c7 23%,#2b1421bb 83%,#22111d91)}
-.verse-arabic{font-family:InvitationArabic,'Noto Naskh Arabic','Traditional Arabic',serif;font-size:25px;line-height:2.25;color:#f4dfb4;max-width:415px;margin:26px auto 16px;text-wrap:balance;letter-spacing:0;font-synthesis:none}
-.verse-translation{text-wrap:balance;max-width:310px;margin:0 auto;font-style:italic;font-size:18px;line-height:1.9;color:#f8e9d2}
-.verse-reference{display:inline-block;margin:20px auto 0;padding-bottom:4px;border-bottom:1px solid #d9b88460;font-family:var(--sans);font-size:10px;letter-spacing:.1em;color:var(--gold-light)}
+.verse-section {
+  padding-block:clamp(40px,11vw,62px) clamp(20px,6vw,30px);
+}
+.verse-section .ornament {margin:12px auto 18px}
+.verse-arabic {
+  font:400 clamp(21px,5.85vw,26px)/2.06 InvitationArabic,'Noto Naskh Arabic','Traditional Arabic',serif;
+  color:#ffe9bb;
+  max-width:430px;
+  margin:0 auto 16px;
+  letter-spacing:normal;
+  text-wrap:balance;
+  font-synthesis:none;
+}
+.verse-translation {
+  max-width:410px;
+  margin:0 auto;
+  font:italic 500 clamp(18px,4.75vw,21px)/1.46 var(--serif);
+  color:#fff2df;
+  text-wrap:pretty;
+}
+.verse-reference {
+  display:inline-block;
+  margin:15px auto 0;
+  padding:4px 0;
+  border-bottom:1px solid #d9b88480;
+  font:500 11px/1.5 var(--sans);
+  letter-spacing:.09em;
+  color:#f4d69c;
+}
+.verse-section + .couple-section {padding-top:clamp(22px,6vw,34px)}
 .verse-reference:hover{color:#fff3d9}
 .greeting{font-size:14px;font-style:italic;line-height:1.85;margin:0 auto 18px;max-width:310px}
 .couple-section{padding-bottom:74px}
@@ -353,7 +378,6 @@ svg{flex-shrink:0}
   .event-date strong{padding:0 16px}
   .event-list article{gap:12px}
   .event-list article>svg{width:20px;margin-right:0}
-  .verse-arabic{font-size:23px;line-height:2.25}
   .identity-copy{left:17px;right:17px;bottom:24px}
   .identity-copy h3{font-size:19px}
   .couple-identity{min-height:510px}
@@ -551,7 +575,7 @@ svg{flex-shrink:0}
 .closing .section-content>p:not(.closing-names,.closing-greeting) {
   font-size:var(--body-size);line-height:1.68;text-wrap:pretty;
 }
-.invitation :is(.verse-translation,.story-opening,.couple-prayer) {
+.invitation :is(.story-opening,.couple-prayer) {
   font:italic 500 var(--quote-size)/1.48 var(--serif);
   text-wrap:balance;
 }
@@ -693,7 +717,10 @@ svg{flex-shrink:0}
 .invitation .hero {min-height:560px}
 .invitation .scroll-hint {bottom:calc(93px + env(safe-area-inset-bottom))}
 .invitation .hero-copy {bottom:calc(174px + env(safe-area-inset-bottom))}
-.invitation :is(.verse-section,.couple-section,.story-section,.gallery-section,.wishes-section,.gift-section,.closing)::before {
+.invitation .verse-section::before {
+  background:linear-gradient(180deg,#330d18a3,#350c17c7 29%,#310b17c9 75%,#330d18a3);
+}
+.invitation :is(.couple-section,.story-section,.gallery-section,.wishes-section,.gift-section,.closing)::before {
   background:linear-gradient(180deg,#330d18a3,#41131da8 26%,#310b17b3 82%,#330d18a3);
 }
 .invitation .couple-identity::after {
