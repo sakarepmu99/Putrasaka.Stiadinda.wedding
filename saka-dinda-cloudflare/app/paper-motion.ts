@@ -3,10 +3,15 @@ const vertexSource = `#version 300 es
 layout(location=0) in vec2 position;
 uniform float aspect, angle, bend, layer, stampWidth;
 uniform vec2 hinge, inward;
-uniform bool stamp, shadow;
+uniform bool stamp, shadow, turning;
 out vec2 uv;
 out float tilt, height, edge, across;
 void main() {
+  if (turning) {
+    uv = position;
+    gl_Position = vec4(position * vec2(2.,-2.) + vec2(-1.,1.), 0., 1.);
+    return;
+  }
   vec2 size = vec2(1., aspect);
   vec2 center = vec2(.5, .453) * size;
   vec2 origin = hinge * size;
@@ -44,12 +49,52 @@ const fragmentSource = `#version 300 es
 precision highp float;
 uniform sampler2D surface;
 uniform vec2 inward;
-uniform bool stamp, shadow;
-uniform float layer, progress;
+uniform bool stamp, shadow, turning;
+uniform float layer, progress, aspect, cut;
 in vec2 uv;
 in float tilt, height, edge, across;
 out vec4 color;
+
+// Invert the cylindrical bend at the diagonal crease. The flat portion stays
+// in the DOM so the couple's names retain their exact type and spacing.
+vec4 turnPage() {
+  vec2 size = vec2(1., aspect);
+  vec2 axis = vec2(1., .29 / aspect);
+  float slope = length(axis);
+  vec2 normal = axis / slope;
+  float distanceToEdge = (uv.x + .29 * uv.y - cut) / slope;
+  float radius = .083;
+  float along = distanceToEdge + radius;
+  if (distanceToEdge > 0.) {
+    float shadowStrength = .53 * exp(-distanceToEdge * 17.) * smoothstep(-.19, .05, cut);
+    return vec4(.09, .016, .027, shadowStrength);
+  }
+
+  float angle = asin(clamp(along / radius, 0., 1.));
+  float arcLength = radius * (3.141593 - angle) - min(along, 0.);
+  vec2 back = uv + normal * (arcLength - along) / size;
+  float margin = min((1. - back.x), (1. - back.y) * aspect);
+  if (margin < 0.) {
+    // The free corner has not reached this point on the front of the card.
+    float shade = .34 * exp(26. * margin) * smoothstep(.0,.14,1.29-cut);
+    return vec4(.14,.02,.03,shade);
+  }
+
+  vec3 sampleColor = texture(surface, back).rgb;
+  float fiber = sampleColor.r - sampleColor.g;
+  vec3 ivory = vec3(.92, .806, .65) + .27 * (fiber - .25);
+  float petals = smoothstep(.19,.8,sampleColor.g);
+  vec3 lining = mix(ivory, sampleColor * vec3(1.,.92,.84), .48 * petals);
+  float foil = 1. - smoothstep(.0006,.0025,abs(margin - .016));
+  lining = mix(lining, vec3(.74,.51,.25), foil * .9);
+  float light = .82 + .25 * sin(angle * 2.55) - .23 * pow(sin(angle), 5.);
+  return vec4(lining * light,1.);
+}
 void main() {
+  if (turning) {
+    color = turnPage();
+    return;
+  }
   if (shadow) {
     // Contact is sharp at the crease, with a wider penumbra toward the lifted tip.
     float margin = min(across, 1. - across) * max(edge, .001);
@@ -139,7 +184,7 @@ export function preparePaper(canvas: HTMLCanvasElement, paper: HTMLImageElement,
     angle: location("angle"), bend: location("bend"), aspect: location("aspect"),
     hinge: location("hinge"), inward: location("inward"), stamp: location("stamp"),
     layer: location("layer"), shadow: location("shadow"), width: location("stampWidth"),
-    progress: location("progress"),
+    progress: location("progress"), turning: location("turning"), cut: location("cut"),
   };
   const mesh = paperMesh();
   const buffer = gl.createBuffer();
@@ -162,7 +207,7 @@ export function preparePaper(canvas: HTMLCanvasElement, paper: HTMLImageElement,
   gl.enable(gl.BLEND);
   gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
-  function draw(seconds: number, width: number, height: number) {
+  function draw(seconds: number, width: number, height: number, cut?: number) {
     const ratio = Math.min(window.devicePixelRatio || 1, 2, 1500 / height);
     const w = Math.round(width * ratio);
     const h = Math.round(height * ratio);
@@ -175,6 +220,14 @@ export function preparePaper(canvas: HTMLCanvasElement, paper: HTMLImageElement,
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.uniform1f(uniforms.aspect, height / width);
     gl.uniform1f(uniforms.width, Math.min(155, Math.max(90, width * .31)) / width);
+    gl.uniform1i(uniforms.turning, cut === undefined ? 0 : 1);
+    if (cut !== undefined) {
+      gl.uniform1f(uniforms.cut, cut);
+      gl.bindTexture(gl.TEXTURE_2D, surface);
+      const quad = mesh.strips[4];
+      gl.drawArrays(gl.TRIANGLE_STRIP, quad.first, quad.count);
+      return;
+    }
     gl.uniform1f(uniforms.progress, seconds / 2.7);
     gl.uniform1i(uniforms.stamp, 0);
     gl.bindTexture(gl.TEXTURE_2D, surface);

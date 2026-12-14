@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowDown, ArrowUp, CalendarDays, Check, ChevronDown, ClipboardCheck, Copy, Flower2, Gift, Heart, ImageIcon, MapPin, MessageCircle, Pause, Play, Volume2, VolumeX, X } from "lucide-react";
 import { gallery, giftAccounts, loveStory, marriageVerse, motion, wedding } from "@/lib/wedding-data";
 import VideoBackground from "./video-background";
-import EnvelopeCover from "./envelope-cover";
+import EnvelopeCover, { openingDurationMs } from "./envelope-cover";
 import WeddingMusic, { type MusicHandle } from "./wedding-music";
 
 type Wish = { id: string; name: string; message: string; createdAt: number };
@@ -206,7 +206,7 @@ export default function WeddingInvitation() {
     setPhase("opening");
     void playMusic();
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    openTimer.current = window.setTimeout(() => setPhase("open"), reduced ? 80 : 5000);
+    openTimer.current = window.setTimeout(() => setPhase("open"), reduced ? 80 : openingDurationMs);
   }
 
   function toggleMusic() {

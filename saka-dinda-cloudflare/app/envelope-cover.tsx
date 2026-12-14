@@ -2,6 +2,10 @@ import { useEffect, useRef } from "react";
 import { preparePaper } from "./paper-motion";
 import styles from "./keepsake.module.css";
 
+const turnStart = 4.25;
+const turnDuration = 1.75;
+export const openingDurationMs = (turnStart + turnDuration) * 1000;
+
 export default function EnvelopeCover({ opening, guest, onOpen }: { opening: boolean; guest: string; onOpen: () => void }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const waxRef = useRef<HTMLImageElement>(null);
@@ -33,6 +37,7 @@ export default function EnvelopeCover({ opening, guest, onOpen }: { opening: boo
     if (!opening || !canvas || !scene || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const start = performance.now();
     let frame = 0;
+    let envelopeCleared = false;
     const bounds = { width: canvas.clientWidth, height: canvas.clientHeight };
     const resize = () => {
       bounds.width = canvas.clientWidth;
@@ -41,17 +46,28 @@ export default function EnvelopeCover({ opening, guest, onOpen }: { opening: boo
     const fallback = () => {
       cancelAnimationFrame(frame);
       delete canvas.dataset.active;
+      canvas.parentElement?.style.removeProperty("--cut");
+      canvas.parentElement?.removeAttribute("data-curl");
     };
     function tick(now: number) {
       if (!canvas || !scene) return;
       const seconds = Math.max(0, (now - start) / 1000);
-      scene.draw(seconds, bounds.width, bounds.height);
-      if (seconds < 3.5) frame = requestAnimationFrame(tick);
+      if (seconds < turnStart) {
+        if (!envelopeCleared) scene.draw(seconds, bounds.width, bounds.height);
+        envelopeCleared = seconds >= 3.5;
+      } else {
+        const t = Math.min(1, (seconds - turnStart) / turnDuration);
+        const cut = 1.29 - 1.5 * t * t * (3 - 2 * t);
+        canvas.parentElement?.style.setProperty("--cut", (cut * 100) + "%");
+        scene.draw(seconds, bounds.width, bounds.height, cut);
+      }
+      if (seconds < turnStart + turnDuration) frame = requestAnimationFrame(tick);
     }
     window.addEventListener("resize", resize);
     canvas.addEventListener("webglcontextlost", fallback);
     tick(start);
     canvas.dataset.active = "true";
+    canvas.parentElement?.setAttribute("data-curl", "");
     return () => {
       window.removeEventListener("resize", resize);
       canvas.removeEventListener("webglcontextlost", fallback);

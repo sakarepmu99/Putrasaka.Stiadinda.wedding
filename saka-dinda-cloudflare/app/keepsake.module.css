@@ -1,5 +1,5 @@
-.stage {position:fixed;inset:0;z-index:100;display:grid;place-items:center;overflow:hidden;background:#29131a url('/assets/ember-paper.webp') center/cover}
-.sheet {position:relative;isolation:isolate;width:min(100%,max(55svh,420px));height:100%;overflow:hidden;background:#431226;box-shadow:0 0 60px #18080dc4;container-type:inline-size}
+.stage {position:fixed;inset:0;z-index:100;display:grid;place-items:center;overflow:hidden;background:transparent}
+.sheet {position:relative;isolation:isolate;width:min(100%,max(55svh,420px));height:100%;overflow:hidden;perspective:1300px;container-type:inline-size}
 .card,.folds,.folds>div,.frame {position:absolute;inset:0}
 .card {
   color: #fff3db;
@@ -72,8 +72,27 @@
 .stage[data-opening=true] .right {transform:rotateY(98deg);transition:transform 1.8s 1.82s ease-in-out}
 .stage[data-opening=true] .card {animation:focusCard 2.3s 1.65s ease-out both}
 @keyframes focusCard {from{transform:scale(1.045)}to{transform:scale(1)}}
-.stage[data-opening=true] {animation:enter .8s 4.2s ease-in-out both}
-@keyframes enter {to{opacity:0}}
+.stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #29131a url('/assets/ember-paper.webp') center / cover;
+}
+.stage[data-opening=true]::before { animation: clearSurround 1.15s 3.37s both; }
+@keyframes clearSurround { to { opacity: 0; } }
+.sheet[data-curl] .card {
+  clip-path: polygon(0 0, var(--cut, 129%) 0, calc(var(--cut, 129%) - 29%) 100%, 0 100%);
+}
+.stage[data-opening=true] .sheet:not([data-curl]) .card {
+  transform-origin: left center;
+  animation: focusCard 2.3s 1.65s ease-out both, turnCard 1.75s 4.25s cubic-bezier(.42,0,.2,1) forwards;
+}
+@keyframes turnCard {
+  0% { transform: rotateY(0); }
+  45% { transform: translateX(-4%) rotateY(-41deg) rotateZ(-2deg); }
+  100% { transform: translateX(-20%) rotateY(-102deg) rotateZ(-4deg); }
+}
+@media (prefers-reduced-motion: reduce) { .stage[data-opening=true]::before {animation:none} }
 @media(prefers-reduced-motion:reduce){.stage[data-opening=true],.stage[data-opening=true] *{animation:none!important;transition:none!important}}
 .relief {
   position:absolute;inset:0;overflow:hidden;pointer-events:none;
