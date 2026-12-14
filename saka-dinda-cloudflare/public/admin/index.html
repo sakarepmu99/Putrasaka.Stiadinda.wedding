@@ -7,139 +7,262 @@
   <meta name="referrer" content="no-referrer">
   <title>Admin RSVP & Buku Ucapan — Putrasaka & Stia Dinda</title>
   <style>
-    :root{color-scheme:light;--bg:#f8f4f0;--paper:#fff;--ink:#312d35;--muted:#827781;--gold:#ac8769;--wine:#513544;--stroke:#e9e1de;--soft:#f5ece9;--green:#277a59;--red:#a34d4a}
-    *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
-    button,input{font:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.5}
-    .shell{max-width:1200px;margin:auto;padding:28px 20px 64px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:27px;flex-wrap:wrap}
-    .brand{display:flex;align-items:center;gap:13px}.mark{width:43px;height:43px;display:grid;place-items:center;background:var(--wine);color:#f4dbc3;border-radius:14px;font:italic 24px Georgia,serif}
-    .eyebrow{letter-spacing:2.3px;text-transform:uppercase;font-size:10px;color:var(--gold);font-weight:800}.brand h1{margin:1px 0 0;font:normal 24px Georgia,serif}
-    .topactions,.actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
-    .btn{border:1px solid var(--stroke);border-radius:11px;background:var(--paper);padding:10px 14px;color:var(--ink);font-weight:650;min-height:40px}
-    .btn:hover{border-color:var(--gold)}.btn.primary{background:var(--wine);border-color:var(--wine);color:white}
-    .intro{margin:0 0 22px}.intro h2{font:normal 33px Georgia,serif;margin:0 0 5px}.intro p{margin:0;color:var(--muted);font-size:14px}
-    .stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:13px;margin-bottom:24px}.stat{background:var(--paper);border:1px solid var(--stroke);padding:19px;border-radius:16px}
-    .stat .cap{font-size:12px;color:var(--muted);margin-bottom:10px}.stat .num{font:normal 29px Georgia,serif;color:var(--wine)}
-    .switch{display:flex;gap:7px;margin:0 0 15px;flex-wrap:wrap}.switch button{border:1px solid var(--stroke);padding:10px 15px;background:#fff;border-radius:10px;color:var(--muted);font-weight:700}
-    .switch button.selected{border-color:var(--wine);color:#fff;background:var(--wine)}
-    .panel{background:var(--paper);border:1px solid var(--stroke);border-radius:17px;overflow:hidden}
-    .panelHead{padding:19px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--stroke)}
-    .panelHead h3{font:normal 22px Georgia,serif;margin:0}.panelHead p{color:var(--muted);margin:4px 0 0;font-size:12px}
-    .scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:660px}th{font-size:11px;letter-spacing:.9px;text-transform:uppercase;text-align:left;color:var(--muted);font-weight:750;background:#faf7f5}
-    th,td{padding:14px 18px;border-bottom:1px solid var(--stroke);vertical-align:top}td{font-size:13px}td.name{font-weight:700}td.message{white-space:pre-wrap;max-width:450px;overflow-wrap:anywhere}
-    .pill{border-radius:20px;padding:5px 10px;font-size:11px;font-weight:800;white-space:nowrap}.pill.yes{background:#e3f3ea;color:var(--green)}.pill.no{background:#fae8e6;color:var(--red)}
-    .foot{padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:15px;color:var(--muted);font-size:12px}.foot .btn{min-height:34px;padding:6px 12px;font-size:12px}
-    .notice{background:#fff4e9;border:1px solid #eddbc7;border-radius:12px;color:#71533a;padding:13px 16px;margin-bottom:20px;font-size:13px}
-    .error{background:#fff0f0;color:#a13b3b;border:1px solid #f0cfcf;border-radius:10px;padding:11px 13px;font-size:13px;margin:12px 0}
-    .loginScreen{min-height:90vh;display:grid;place-items:center;padding:20px}.loginCard{background:#fff;border:1px solid var(--stroke);max-width:425px;width:100%;padding:35px;border-radius:22px;box-shadow:0 18px 60px #51354411}
-    .loginCard h1{font:normal 35px Georgia,serif;margin:14px 0 7px}.loginCard p{color:var(--muted);font-size:14px;margin:0 0 25px}
-    label{display:block;color:var(--ink);font-size:13px;font-weight:700;margin-bottom:7px}input{display:block;width:100%;padding:13px 14px;border-radius:10px;border:1px solid #d8cfce;margin-bottom:16px;outline:none}input:focus{border-color:var(--wine);box-shadow:0 0 0 3px #51354420}
-    .loginCard .btn{width:100%;margin-top:1px}.small{font-size:11px!important;color:var(--muted)!important;margin:18px 0 0!important}
-    .rowactions{display:flex;align-items:center;gap:7px;flex-wrap:nowrap}
-    .btn.mini{padding:6px 10px;min-height:32px;font-size:12px}
-    .btn.danger{border-color:#ecd0d0;background:#fff5f5;color:#9b3434}
-    .btn.danger:hover{background:#ffe6e6}
-    .success{background:#ecf8f0;border:1px solid #b8dfc5;color:#286d47;border-radius:10px;padding:11px 13px;font-size:13px;margin:12px 0}
-    dialog.editModal{border:1px solid var(--stroke);border-radius:20px;padding:26px;width:min(94vw,470px);max-height:90vh;box-shadow:0 18px 70px #30223050;color:var(--ink)}
-    dialog.editModal::backdrop{background:#201921a6}
-    dialog.editModal h2{font:normal 26px Georgia,serif;margin:0 0 7px}
-    dialog.editModal p{color:var(--muted);font-size:13px;margin:0 0 18px}
-    dialog.editModal select{width:100%;border:1px solid #d8cfce;border-radius:10px;padding:12px;margin-bottom:15px;background:#fff;color:var(--ink);font:inherit}
-    .modalButtons{display:flex;gap:9px;justify-content:flex-end;margin-top:6px}
-    dialog.editModal .error{margin:0 0 10px}
-    .hidden{display:none!important}#message{margin-bottom:15px}#loading{padding:36px;color:var(--muted);text-align:center}
-    @media(max-width:900px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:580px){.shell{padding:18px 12px 44px}.top{gap:11px}.brand h1{font-size:19px}.intro h2{font-size:27px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stat{padding:13px}.stat .num{font-size:25px}.stat .cap{font-size:11px}.panelHead{padding:14px}.loginCard{padding:25px}.foot{padding:12px;flex-wrap:wrap}}
-
-    /* Putrasaka & Stia Dinda — final burgundy dashboard, zero third-party chart dependencies */
+/* Local Latin families keep the invitation independent of third-party font requests. */
+@font-face{font-family:"Cormorant Garamond";src:url('/assets/fonts/cormorant-garamond.woff2') format('woff2');font-style:normal;font-weight:300 700;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url('/assets/fonts/cormorant-garamond-italic.woff2') format('woff2');font-style:italic;font-weight:300 700;font-display:swap}
+@font-face{font-family:"DM Sans";src:url('/assets/fonts/dm-sans.woff2') format('woff2');font-style:normal;font-weight:100 1000;font-display:swap}
     :root{
-      --bg:#f8f3f0;--paper:#fffefd;--ink:#321d2a;--muted:#856e77;
-      --gold:#b88c65;--wine:#652c43;--wine-dark:#411c30;--wine-mid:#8a4a63;
-      --stroke:#eadbdc;--soft:#f8e9ed;--green:#297b60;--red:#b85162;
+      color-scheme:light;--wine:#531521;--ruby:#77263a;--gold:#e5c892;--cream:#f6eedf;
+      --ink:#421e26;--muted:#765f58;--line:#dfccac;--champagne:#c59551;
+      --serif:"Cormorant Garamond",Georgia,serif;--sans:"DM Sans",Arial,sans-serif;
+      --grain:url('/assets/pearl-grain.webp');--paper:#fcf5e8;
     }
-    body{background:radial-gradient(circle at 12% 0%,#f4e3e7 0,transparent 380px),linear-gradient(170deg,#fcf8f5,#f9f1ee 60%,#f4e9e9);min-height:100vh}
-    .shell{max-width:1280px;padding:30px 24px 68px}
-    .top{margin-bottom:30px}
-    .mark{background:linear-gradient(150deg,#86455d,var(--wine-dark));border-radius:15px;box-shadow:0 5px 16px #572b4133}
-    .brand h1{color:var(--wine-dark)}
-    .eyebrow{color:var(--gold)}
-    .btn{transition:background .15s,border-color .15s,transform .15s}
-    .btn:hover:not(:disabled){transform:translateY(-1px)}
-    .btn.primary{background:var(--wine);border-color:var(--wine)}
-    .btn.primary:hover{background:var(--wine-dark)}
-    .btn.danger{background:#fff0f0;border-color:#eecbd1;color:#9c314a}
-    .intro{background:linear-gradient(112deg,var(--wine-dark),#713850 64%,#a86f6f);padding:28px 30px;border-radius:23px;color:#fff;position:relative;overflow:hidden;margin-bottom:22px;box-shadow:0 20px 36px #51263a18}
-    .intro:after{content:'S & D';position:absolute;right:34px;top:-27px;font:italic 112px Georgia,serif;color:#ffffff0d;pointer-events:none}
-    .intro h2{color:#fff;position:relative;z-index:1;font-size:35px}
-    .intro p{color:#f1dadd;position:relative;z-index:1;font-size:13px}
-    .intro .heroTag{font-size:10px;letter-spacing:2.3px;text-transform:uppercase;font-weight:750;color:#dec0a1;position:relative;z-index:1;margin-bottom:10px}
-    .notice{background:#fff7f0;border-color:#efded1;color:#755745}
-    .stat,.panel,.chartCard{box-shadow:0 8px 26px #5330440a}
-    .stat{position:relative;overflow:hidden;min-height:116px;transition:transform .15s}
-    .stat:hover{transform:translateY(-2px)}
-    .stat::before{content:'';position:absolute;top:0;left:0;width:100%;height:4px;background:linear-gradient(90deg,var(--wine),#bc8595)}
-    .stat:nth-child(2)::before{background:#37876c}.stat:nth-child(3)::before{background:#cc7882}
-    .stat:nth-child(4)::before{background:#b78a5b}.stat:nth-child(5)::before{background:#9c789d}
-    .stat .num{font-size:33px;font-weight:600;letter-spacing:-1px;color:var(--wine-dark)}
-    .stat .cap{font-weight:650}
-    .charts{display:grid;grid-template-columns:minmax(280px,.85fr) minmax(0,1.45fr);gap:16px;margin:0 0 27px}
-    .chartCard{background:var(--paper);border:1px solid var(--stroke);border-radius:20px;padding:21px 24px 19px;min-width:0}
-    .chartHeader{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:16px}
-    .chartTitle{font:normal 21px Georgia,serif;color:var(--wine-dark);margin:0}
-    .chartHelp{font-size:12px;color:var(--muted);margin:4px 0 0}
-    .chartTag{font-size:10px;font-weight:800;background:#f6e7eb;color:var(--wine);border-radius:20px;padding:6px 9px;white-space:nowrap}
-    .donutLayout{display:flex;justify-content:space-around;align-items:center;gap:22px;min-height:208px}
-    .donut{--p:0;--track:#f0e4e6;width:188px;height:188px;border-radius:50%;background:conic-gradient(#7c3a55 0% calc(var(--p)*1%),#d8a3ab calc(var(--p)*1%) 100%);display:grid;place-items:center;position:relative;flex-shrink:0;box-shadow:0 0 0 1px #f0e4e6}
-    .donut.empty{background:conic-gradient(#e8dce0 0% 100%)}
-    .donut:before{content:'';position:absolute;inset:29px;border-radius:50%;background:#fffefd}
-    .donutCenter{position:relative;text-align:center;color:var(--wine-dark);display:flex;flex-direction:column}
-    .donutCenter strong{font:600 33px Georgia,serif}.donutCenter small{font-size:11px;color:var(--muted)}
-    .legend{display:grid;gap:14px;min-width:125px}
-    .legendLine{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:12px;color:var(--muted)}
+    *{box-sizing:border-box}
+    .hidden{display:none!important}
+    body{margin:0;font:14px/1.5 var(--sans);color:var(--ink);background:#310b15}
+    body:before{
+      content:"";position:fixed;inset:0;z-index:-1;
+      background:radial-gradient(ellipse at 50% 24%,#73253477,#19050bd9),var(--grain),#510f20;
+      background-size:auto,120px,auto;background-blend-mode:normal,soft-light,normal
+    }
+    h1,h2,h3,p{margin:0}
+    h1,h2,h3{font:italic 600 30px/1.1 var(--serif);letter-spacing:-.018em;color:var(--wine)}
+    h1{color:var(--cream);font-size:clamp(30px,7.9vw,46px);font-weight:550}
+    h1 span{color:var(--gold);font-weight:450}
+    a{color:inherit;text-underline-offset:4px}
+    .eyebrow,.heroTag,.chartTag,th{font:650 11px/1.45 var(--sans);text-transform:uppercase;letter-spacing:.18em}
+    .eyebrow,.heroTag{color:var(--gold)}
+    .mark{display:block;width:86px;height:auto;filter:drop-shadow(1px 5px 5px #170408aa)}
+    .ornament{display:flex;align-items:center;justify-content:center;gap:9px;color:var(--gold)}
+    .ornament:before,.ornament:after{content:"";width:56px;height:1px;background:linear-gradient(90deg,transparent,currentColor)}
+    .ornament:after{transform:rotate(180deg)}
+    .ornament svg{width:68px;fill:none;stroke:currentColor;stroke-width:1}
+    .small,.chartHelp,.chartFoot,.foot,.panelHead p,.editModal p{color:var(--muted);font-size:13px}
+    button,input,select{font:inherit;color:inherit}
+    button{cursor:pointer;touch-action:manipulation}
+    :focus-visible{outline:3px solid #d49c48;outline-offset:3px}
+    button:disabled,input:disabled{opacity:.56;cursor:default}
+    .btn,.switch button{
+      display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:43px;
+      border-radius:8px;border:1px solid #d7bf98;background:#fffbf2;color:var(--wine);
+      padding:10px 17px;font-size:13px;font-weight:600;line-height:1.3;transition:background-color .2s,box-shadow .2s
+    }
+    .btn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+    .btn.primary,.switch{
+      border:1px solid #dfbf82;color:var(--cream);background-color:var(--wine);
+      background-image:linear-gradient(135deg,#8a354032,#32091063),var(--grain);
+      background-size:auto,110px;background-blend-mode:normal,soft-light;
+      box-shadow:0 4px 12px #18040a33,inset 0 1px 1px #ffefd134,inset 0 -2px 5px #28030977
+    }
+    .topactions .btn,.switch button{background:#310611aa;color:var(--cream);border-color:#e5c89287}
+    #loginButton,.switch .selected,.topactions #refresh{
+      color:#571522;background:linear-gradient(115deg,#fff0d2,#ecd09c);border-color:#ffeacd;
+      box-shadow:inset 0 0 0 1px #ffeacd,inset 0 0 0 2px #cdaa7082,0 4px 12px #24080c36
+    }
+    @media(hover:hover){button:enabled:hover{filter:brightness(1.06);box-shadow:0 0 0 2px #cc9c596e}}
+    label{display:block;font-weight:600;margin:18px 0 6px;font-size:13px}
+    input,select{width:100%;padding:12px 14px;border-radius:8px;border:1px solid #cbb28e;font-size:16px;background:#fffaf3}
+    .error,.success{margin:14px 0;padding:12px 16px;border-radius:8px;background:#ffe1d9;color:#812133;overflow-wrap:anywhere}
+    .success{background:#edf4df;color:#3e502a}
+
+    /* The invitation's original insert is the login card. */
+    .loginScreen{display:grid;place-items:center;min-height:100vh;min-height:100svh;padding:22px 0}
+    .loginCard{
+      width:min(100%,460px);min-height:clamp(680px,90svh,800px);padding:112px 24px 174px;
+      display:flex;flex-direction:column;align-items:center;justify-content:center;
+      color:var(--cream);text-align:center;background:var(--wine) url('/assets/botanical-insert.webp') center/100% 100% no-repeat;
+      box-shadow:0 24px 70px #180308ab,0 0 0 1px #bb7e4c55;border-radius:5px
+    }
+    .loginCard .mark{width:clamp(74px,11svh,94px);margin:0 0 20px}
+    .loginCard h1{margin:8px 0 13px;font-size:clamp(26px,8.5vw,40px)}
+    .loginCard .date{font:italic 550 21px/1.3 var(--serif);margin-top:9px;color:#f1d9ae}
+    #loginForm,.loginCard .small{width:min(87%,305px)}
+    #loginForm{text-align:left;margin:12px 0 16px}
+    #password{color:#fffaf0;border-color:#e5c892a6;background:#29051085;box-shadow:inset 0 2px 7px #17040747}
+    #password::placeholder{font-size:14px;color:#e2c7bc}
+    #loginButton{width:100%;margin-top:14px;min-height:48px;font-size:14px}
+    .loginCard .small{font-size:12px;color:#f9e5c5;text-shadow:0 1px 3px #250409,0 0 5px #250409;line-height:1.65;text-wrap:balance}
+
+    /* Dashboard stationery */
+    .shell{width:min(1160px,94%);margin:0 auto;padding:28px 0 40px}
+    .top{
+      position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;gap:20px;
+      padding:46px 11%;border-radius:15px;overflow:hidden;border:1px solid #c49c62;
+      background:linear-gradient(100deg,#4e0d1c88,#32081188),var(--grain),var(--wine);
+      background-size:auto,130px,auto;background-blend-mode:normal,soft-light,normal;
+      box-shadow:0 8px 25px #20050b44
+    }
+    .top:before,.top:after{
+      content:"";position:absolute;z-index:-1;inset:0 auto 0 0;width:min(28%,292px);
+      background:url('/assets/botanical-insert.webp') left top/100% auto no-repeat;
+      mask-image:linear-gradient(to right,#000 15%,transparent 86%)
+    }
+    .top:after{inset:0 0 0 auto;background-position:right bottom;mask-image:linear-gradient(to left,#000 15%,transparent 86%)}
+    .brand,.topactions,.actions,.rowactions,.modalButtons{display:flex;align-items:center;gap:10px}
+    .brand{gap:18px}
+    .brand .mark{width:73px}
+    .brand h1{margin-top:6px;font-size:clamp(34px,3.6vw,44px)}
+    .intro{text-align:center;margin:32px auto 19px}
+    .intro h2{font-size:36px;color:var(--cream);margin:5px 0 9px}
+    .stats,.chartCard,.panel,.editModal{
+      background:linear-gradient(120deg,#fffaf1e6,#f7ead4bb),var(--grain),var(--paper);
+      background-size:auto,126px,auto;background-blend-mode:normal,soft-light,normal;
+      border:1px solid #e6c488;border-radius:14px;box-shadow:0 8px 24px #1d060e42,inset 0 0 0 3px #fffaed,inset 0 0 0 4px #bf965932
+    }
+    .stats{display:grid;grid-template-columns:repeat(5,1fr);padding:22px 8px;text-align:center}
+    .stat{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+    .stat+.stat{border-left:1px solid var(--line)}
+    .cap{font-size:13px;font-weight:550;color:#73534a}
+    .num,.donutCenter strong,.legendLine strong{font:600 44px/1 var(--serif);color:var(--wine);font-variant-numeric:lining-nums tabular-nums}
+    .charts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.22fr);gap:18px;margin:18px 0 30px}
+    .chartCard,.panelHead,.foot{padding:24px 28px}
+    .chartCard{display:flex;flex-direction:column}
+    .chartHeader,.panelHead,.foot,.legendLine{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .chartHeader{align-items:flex-start}
+    .chartHelp,.panelHead p,.editModal p{margin-top:5px}
+    .chartTag{letter-spacing:.12em;font-size:10px;background:#ebd4a96b;border:1px solid #dfc294;padding:5px 9px;color:#785428;border-radius:5px}
+    .chartFoot{margin-top:auto;font-size:12px;border-top:1px solid var(--line);padding-top:12px}
+    .donutLayout{display:flex;align-items:center;gap:7%;flex:1;padding:20px 0}
+    .donut{width:min(47%,166px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--ruby) calc(var(--p,0)*1%),var(--champagne) 0)}
+    .donut.empty{background:#e9dcca}
+    .donutCenter{width:78%;aspect-ratio:1;border-radius:50%;display:grid;place-content:center;text-align:center;background:var(--paper)}
+    .donutCenter strong{font-size:36px}
+    .donutCenter small{font-size:11px;color:var(--muted)}
+    .legend{flex:1}
+    .legendLine{padding:10px 0;font-size:13px}
+    .legendLine+.legendLine{border-top:1px solid var(--line)}
+    .legendLine strong{font-size:25px}
     .legendText{display:flex;align-items:center;gap:8px}
-    .dot{height:10px;width:10px;border-radius:50%;flex-shrink:0}.dot.yes{background:#7c3a55}.dot.no{background:#d8a3ab}
-    .legendLine strong{font:700 16px system-ui;color:var(--ink)}
-    .chartFoot{padding-top:10px;border-top:1px dashed #efdee2;font-size:11px;color:var(--muted);margin-top:12px}
-    .trendLegend{display:flex;align-items:center;gap:16px;font-size:12px;color:var(--muted);margin-top:8px}
-    .trendPlot{display:flex;gap:9px;height:182px;border-bottom:1px solid #e6d9dc;position:relative;padding:8px 4px 0;margin-bottom:34px}
-    .trendPlot:before{content:'';position:absolute;inset:8px 0 0;background:repeating-linear-gradient(to top,transparent,transparent calc(25% - 1px),#f0e8e9 calc(25% - 1px),#f0e8e9 25%);pointer-events:none}
-    .dayGroup{position:relative;display:flex;flex:1;align-items:end;justify-content:center;gap:3px;min-width:0;z-index:1}
-    .dayBar{width:min(43%,17px);min-height:0;border-radius:6px 6px 1px 1px;transition:height .2s ease;background:#7c3a55}
-    .dayBar.wish{background:#d2a2ac}
-    .dayLabel{font-size:10px;color:var(--muted);position:absolute;bottom:-25px;left:50%;transform:translateX(-50%);white-space:nowrap}
-    .plotMessage{position:absolute;inset:0;display:grid;place-items:center;font-size:13px;color:var(--muted);background:#fffefda0;z-index:3;text-align:center}
-    .pill.yes{background:#e7f4ee}.pill.no{background:#f9e6ea}
-    .switch button.selected{background:var(--wine)}
-    .panelHead{background:#fffaf9}
-    th{background:#faf2f3}
-    .loginCard{border-color:#ead7dd;background:#fffefd;box-shadow:0 16px 50px #54273b18}
-    a{color:var(--wine)}
-    @media(max-width:980px){.charts{grid-template-columns:1fr}.donutLayout{justify-content:center;gap:45px}}
-    @media(max-width:580px){.shell{padding:18px 12px 42px}.intro{padding:22px 19px;border-radius:18px}.intro:after{right:-16px;font-size:87px;top:8px}.intro h2{font-size:29px}.charts{gap:11px}.chartCard{padding:17px 14px}.donutLayout{gap:22px;min-height:175px}.donut{width:150px;height:150px}.donut:before{inset:23px}.donutCenter strong{font-size:28px}.legend{min-width:112px}.trendPlot{height:150px}.dayLabel{font-size:9px}.chartTitle{font-size:19px}.stats{margin-bottom:16px}}
-    @media(max-width:380px){.donutLayout{gap:14px}.donut{height:135px;width:135px}.donut:before{inset:20px}.chartTag{display:none}}
-    @media(prefers-reduced-motion:reduce){.btn,.stat,.dayBar{transition:none!important}}
+    .dot{width:10px;height:10px;border-radius:50%;flex:none}
+    .dot.yes,.dayBar.rsvp{background:var(--ruby)}
+    .dot.no,.dayBar.wish{background:var(--champagne)}
+    .trendPlot{display:flex;position:relative;height:128px;margin:26px 0 29px;background:linear-gradient(var(--line) 1px,transparent 1px) top/100% 25%;border-bottom:1px solid #b9956c}
+    .dayGroup{display:flex;justify-content:center;align-items:flex-end;position:relative;flex:1;gap:2px;height:100%}
+    .dayBar{width:31%;max-width:12px;border-radius:4px 4px 0 0}
+    .dayLabel{position:absolute;bottom:-22px;font-size:11px;color:var(--muted)}
+    .trendLegend{display:flex;gap:20px;font-size:12px;margin:0 0 15px;justify-content:center}
+    .plotMessage{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:max-content;max-width:100%;padding:5px;background:var(--paper);color:var(--muted);font-size:13px;text-align:center}
+
+    .switch{display:flex;padding:5px;width:min(100%,425px);margin:0 auto 18px;border-radius:13px}
+    .switch button{flex:1;background:transparent;border-color:transparent;padding:10px 4px;font-size:14px}
+    .panel{overflow:hidden}
+    .scroll{overflow-x:auto;padding:0 4px}
+    table{width:100%;border-collapse:collapse;text-align:left;font-size:13px}
+    th,td{padding:15px 24px;border-block:1px solid var(--line)}
+    th{font-size:10px;letter-spacing:.11em;background:#ecd8b47d;color:#694734}
+    th:last-child{text-align:right}
+    td{vertical-align:middle}
+    .name,.message{overflow-wrap:anywhere;max-width:260px}
+    .name{font-size:15px;font-weight:600}
+    .message{white-space:pre-wrap;max-width:440px}
+    .pill{display:inline-block;white-space:nowrap;font-weight:600;padding:5px 11px;border-radius:20px;font-size:12px}
+    .pill.yes{color:var(--wine);background:#efd8d7}
+    .pill.no{color:#694214;background:#f1dfbc}
+    .rowactions,.modalButtons{justify-content:flex-end}
+    .mini{min-height:36px;padding:7px 12px}
+    .danger{color:#8b1e32;border-color:#d9aaa5;background:#fff2eb}
+    #loading,td[colspan]{padding:34px 14px;text-align:center;color:var(--muted)}
+    .notice,.shell>.small{color:#ecd6b7;text-align:center;font-size:12px;margin-top:22px}
+    .shell>.small{margin-top:10px;color:var(--gold)}
+    .editModal{color:var(--ink);width:min(92%,440px);padding:30px;max-height:92svh}
+    .editModal::backdrop{background:#21050ec9}
+    .modalButtons{margin-top:24px;flex-wrap:wrap}
+
+    @media(max-width:1050px){
+      .top{padding:35px 9%}
+      .top:before,.top:after{width:20%}
+      .brand .mark{width:60px}
+      .chartCard{padding:22px}
+      .chartTag{display:none}
+      .charts{grid-template-columns:repeat(2,minmax(0,1fr))}
+      th,td{padding:13px}
+    }
+    @media(max-width:850px){
+      .top{flex-direction:column;gap:18px;padding:30px 12px}
+      .top:before,.top:after{width:37%}
+      .charts{grid-template-columns:100%}
+      .donutLayout{justify-content:center}
+      .legend{max-width:260px}
+      .stat{padding:0 7px}
+      .cap{font-size:12px}
+      .num{font-size:38px}
+      .chartTag{display:inline-block}
+    }
+    @media(max-width:720px){
+      .shell{padding-top:12px}
+      .brand{gap:10px;flex-direction:column;text-align:center}
+      .brand h1{font-size:clamp(27px,8.5vw,38px)}
+      .eyebrow,.heroTag{font-size:10px;letter-spacing:.16em}
+      .top:before,.top:after{width:42%}
+      .intro{margin:24px 0 15px}
+      .intro h2{font-size:32px}
+      .stats{grid-template-columns:repeat(6,1fr);padding:14px 8px}
+      .stat{grid-column:span 2;padding:5px 1px}
+      .cap{font-size:11px}
+      .stat:nth-child(n+4){grid-column:span 3;border-top:1px solid var(--line);margin-top:8px;padding-top:12px}
+      .stat:nth-child(4){border-left:0}
+      .num{font-size:34px}
+      .charts{gap:12px;margin:12px 0 22px}
+      .chartCard,.panelHead,.foot{padding:20px}
+      .chartTitle,.panelHead h3{font-size:26px}
+      .chartHelp,.panelHead p{font-size:12px}
+      .btn{font-size:12px;padding:9px 12px}
+      .panelHead .btn{white-space:nowrap}
+      .foot{flex-direction:column}
+      .scroll{padding:0 18px}
+      table,tbody{display:block}
+      thead{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+      tbody tr{display:flex;align-items:center;flex-wrap:wrap;gap:9px 14px;padding:14px 0;border-top:1px solid var(--line)}
+      tbody tr:last-child{border-bottom:1px solid var(--line)}
+      td{padding:0;border:0}
+      td[colspan],.name,.message{flex-basis:100%;max-width:none}
+      td:nth-last-child(2){font-size:12px;color:var(--muted)}
+      td:nth-child(3):nth-last-child(3)::after{content:" orang"}
+      .rowactions .btn{min-height:40px}
+      .editModal{padding:24px}
+    }
+    @media(max-width:500px){
+      .loginScreen{padding:0}
+      .loginCard{min-height:100vh;min-height:100svh;padding:clamp(88px,15svh,150px) 20px clamp(182px,22svh,255px);border-radius:0;box-shadow:none}
+      .loginCard .mark{margin-bottom:14px}
+      #loginForm{margin-top:6px}
+      .chartTag{display:none}
+    }
+    @media(max-width:390px){
+      .chartCard,.panelHead{padding:18px 15px}
+      .donutLayout{gap:5%}
+      .donutCenter strong{font-size:28px}
+      .donutCenter small{font-size:10px}
+      .legendText{gap:5px;font-size:12px}
+      .legendLine strong{font-size:21px}
+      .panelHead{flex-wrap:wrap}
+      .cap{font-size:10px}
+    }
   </style>
 </head>
 <body>
   <main id="login" class="loginScreen hidden">
     <section class="loginCard">
-      <div class="mark">S&amp;D</div><div class="eyebrow" style="margin-top:19px">Private administration</div>
-      <h1>Selamat datang</h1><p>Dashboard khusus pengelola undangan Putrasaka &amp; Stia Dinda.</p>
+      <img class="mark" src="/assets/rose-stamp.webp" alt="" width="90" height="90">
+      <div class="eyebrow">Dashboard Pernikahan</div><h1>Putrasaka <span>&amp;</span> Stia Dinda</h1>
+      <div class="ornament" aria-hidden="true"><svg viewBox="0 0 80 24"><path d="M4 12c12-11 22-11 36 0C54 1 64 1 76 12M4 12c12 11 22 11 36 0 14 11 24 11 36 0M30 12l10-8 10 8-10 8z"/></svg></div>
+      <p class="date">Sabtu, 16 Januari 2027</p>
       <form id="loginForm" autocomplete="off">
         <label for="password">Password admin</label>
         <input id="password" type="password" autocomplete="current-password" minlength="16" required placeholder="Masukkan password admin">
         <div id="loginError" class="error hidden" role="alert"></div>
-        <button id="loginButton" type="submit" class="btn primary">Masuk ke Dashboard</button>
+        <button id="loginButton" type="submit" class="btn primary"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>Masuk ke Dashboard</button>
       </form>
-      <p class="small">Akses terbatas. Sesi login berlaku maksimal 8 jam. Jangan bagikan password.</p>
+      <p class="small">Sesi maksimal 8 jam.<br>Jangan bagikan password.</p>
     </section>
   </main>
 
   <main id="dashboard" class="shell hidden">
     <header class="top">
-      <div class="brand"><div class="mark">S&amp;D</div><div><div class="eyebrow">Wedding Administration</div><h1>Putrasaka &amp; Stia Dinda</h1></div></div>
-      <div class="topactions"><button id="refresh" class="btn">↻ Refresh data</button><button id="logout" class="btn">Keluar</button></div>
+      <div class="brand"><img class="mark" src="/assets/rose-stamp.webp" alt="" width="90" height="90"><div><div class="eyebrow">Dashboard Pernikahan</div><h1>Putrasaka <span>&amp;</span> Stia Dinda</h1></div></div>
+      <div class="topactions"><button id="refresh" class="btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0 0 5M20 4v6h-6"/></svg>Refresh data</button><button id="logout" class="btn">Keluar</button></div>
     </header>
-    <section class="intro"><div class="heroTag">Private wedding administration · 16 Januari 2027</div><h2>Ringkasan Tamu</h2><p>Pantau kehadiran dan ucapan Putrasaka &amp; Stia Dinda dalam satu dashboard.</p></section>
-    <div class="notice">Privat: data RSVP hanya tersedia untuk admin yang login. Unduhan CSV dapat dibuka dengan Microsoft Excel.</div>
+    <section class="intro"><div class="heroTag">Sabtu, 16 Januari 2027</div><h2>Ringkasan Tamu</h2><div class="ornament" aria-hidden="true"><svg viewBox="0 0 80 24"><path d="M4 12c12-11 22-11 36 0C54 1 64 1 76 12M4 12c12 11 22 11 36 0 14 11 24 11 36 0M30 12l10-8 10 8-10 8z"/></svg></div></section>
     <div id="message" class="error hidden" role="alert"></div>
     <div id="success" class="success hidden" role="status"></div>
     <section class="stats" aria-label="Ringkasan statistik">
@@ -179,7 +302,8 @@
       <div id="tableWrap" class="scroll hidden"><table><thead id="tableHead"></thead><tbody id="tableBody"></tbody></table></div>
       <div class="foot"><div id="pageInfo">—</div><div class="actions"><button id="prev" class="btn">← Sebelumnya</button><button id="next" class="btn">Berikutnya →</button></div></div>
     </section>
-    <p class="small" style="text-align:center;margin-top:28px!important">Admin Putrasaka &amp; Stia Dinda · Data dari Cloudflare D1 · <a href="/" style="color:var(--wine)">Kembali ke Undangan</a></p>
+    <div class="notice">Privat: data RSVP hanya tersedia untuk admin yang login. Unduhan CSV dapat dibuka dengan Microsoft Excel.</div>
+    <p class="small"><a href="/">Kembali ke Undangan</a></p>
   </main>
   <dialog id="editDialog" class="editModal" aria-labelledby="editTitle">
     <form id="editForm">
