@@ -1,58 +1,56 @@
-// Positions are measured in sheet widths, with positive z toward the guest.
+// Time in seconds. Animation is sampled at display refresh, never advanced per frame.
+export const lidDuration = 1.86;
 const vertexSource = `#version 300 es
-layout(location=0) in vec2 position;
-uniform float aspect, angle, bend, layer, stampWidth;
-uniform vec2 hinge, inward;
+layout(location=0) in vec3 vertex;
+uniform float aspect, angle, bend, twist, layer, stampWidth, stampHeight;
 uniform bool stamp, shadow, turning;
 out vec2 uv;
-out float tilt, height, edge, across;
+out float tilt, height, edge, light, gloss;
 void main() {
+  vec2 position = vertex.xy;
+  uv = position;
   if (turning) {
-    uv = position;
     gl_Position = vec4(position * vec2(2.,-2.) + vec2(-1.,1.), 0., 1.);
     return;
   }
+  // The curled paper is a family of circular arcs. Their length is constant
+  // and the left edge releases slightly before the right.
   vec2 size = vec2(1., aspect);
-  vec2 center = vec2(.5, .453) * size;
-  vec2 origin = hinge * size;
-  vec2 point = stamp ? center : position * size;
-  float reach = dot(center - origin, inward);
-  float distanceIn = dot(point - origin, inward);
-  float arc = bend * distanceIn / reach;
-  tilt = angle + arc;
-
-  // Integrate the tangent along the sheet to keep its length as it curls.
+  vec2 q = stamp ? vec2(.5,.453) : position;
+  float reach = q.y / .453;
+  float arc = reach * (bend + twist * (.5-q.x));
   float halfArc = arc * .5;
-  float chord = distanceIn * (abs(halfArc) < .0001 ? 1. : sin(halfArc) / halfArc);
-  vec2 paper = point + inward * (chord * cos(angle + halfArc) - distanceIn);
+  float chord = q.y * aspect * (abs(halfArc) < .0001 ? 1. : sin(halfArc) / halfArc);
+  tilt = angle + arc;
+  vec2 paper = vec2(q.x, chord * cos(angle + halfArc));
   float z = chord * sin(angle + halfArc);
   if (stamp) {
-    vec2 local = (position - .5) * stampWidth;
+    // The seal is rigid and tangent to the tip, with a raised wax edge.
+    vec2 local = (position - .5) * vec2(stampWidth,stampHeight);
+    if (shadow) local += vec2(.006,.016);
     paper += vec2(local.x, local.y * cos(tilt) - layer * sin(tilt));
     z += local.y * sin(tilt) + layer * cos(tilt);
   }
   height = max(z, 0.);
   if (shadow && !stamp) {
-    paper += vec2(.18, .32) * height;
+    paper += vec2(.12, .29) * height;
     z = 0.;
   }
-  float lens = 1. - z / (2.55 * max(aspect, 1.));
+  float lens = 1. - z / (3.25 * max(aspect, 1.));
   vec2 clip = (paper / size - .5) * vec2(2., -2.);
   gl_Position = vec4(clip, 0., lens);
-  uv = position;
-  edge = 1. - distanceIn / reach;
-  across = float(gl_VertexID % 2);
-
+  edge = vertex.z;
+  light = max(0., .49*sin(tilt) + .793*cos(tilt));
+  gloss = pow(max(0., .259*sin(tilt)+.947*cos(tilt)),28.);
 }`;
 
 const fragmentSource = `#version 300 es
 precision highp float;
 uniform sampler2D surface;
-uniform vec2 inward;
 uniform bool stamp, shadow, turning;
 uniform float layer, progress, aspect, cut;
 in vec2 uv;
-in float tilt, height, edge, across;
+in float tilt, height, edge, light, gloss;
 out vec4 color;
 
 // Invert the cylindrical bend at the diagonal crease. The flat portion stays
@@ -96,71 +94,51 @@ void main() {
     return;
   }
   if (shadow) {
-    // Contact is sharp at the crease, with a wider penumbra toward the lifted tip.
-    float margin = min(across, 1. - across) * max(edge, .001);
-    float density = .63 * exp(-height * 2.3) * smoothstep(0., .012 + height * .32, margin);
-    density *= 1. - smoothstep(1.2, 1.82, tilt);
-    if (stamp) density = texture(surface, uv).a * .48;
+    // Contact shadow spreads and fades as the flap leaves the pocket.
+    float margin = edge;
+    float density = .63 * exp(-height * 2.7) * smoothstep(0.,.009 + height * .26, margin);
+    density *= 1. - smoothstep(.88, 1.58, tilt);
+    if (stamp) density = texture(surface, uv).a * .46;
     color = vec4(.075,.009,.024,density);
     return;
   }
   vec4 texel = texture(surface, uv);
-  vec3 normal = vec3(-inward * sin(tilt), cos(tilt));
-  vec3 key = normalize(vec3(-.45,-.58,.82));
-  float light = max(0.,dot(normal,key));
-  float gloss = pow(max(0.,dot(normal,normalize(key + vec3(0.,0.,1.)))),22.);
-  vec3 material = texel.rgb * (.54 + .66 * light);
+  vec3 material = texel.rgb * (.44 + .71 * light);
   if (stamp) {
-    if (layer < .015) material *= vec3(.56,.39,.32);
-    else material += vec3(.19,.14,.09) * gloss * smoothstep(0., .4, tilt);
+    if (layer < .013) material *= vec3(.61,.42,.34);
+    else material += vec3(.21,.14,.085) * gloss * smoothstep(0., .27, tilt);
   } else {
-    float path = uv.x * .55 + uv.y * .8 - progress * 1.8 + .25;
-    float sheen = exp(-path * path * 145.) * smoothstep(.24,.78,texel.r);
-    material += vec3(1.,.82,.58) * (.055 * gloss + .24 * sheen);
-    float warmth = exp(-length((uv - vec2(.5,.453)) * vec2(6.,9.)));
-    material += vec3(.52,.26,.09) * warmth * sin(clamp(progress,0.,1.) * 3.14159);
-    if (cos(tilt) < 0.) material = mix(material,vec3(.35,.085,.13),.65);
+    float path = uv.x * .55 + uv.y * .8 - progress * 1.7 + .24;
+    float sheen = exp(-path * path * 92.) * smoothstep(.22,.65,texel.r);
+    material += vec3(1.,.82,.58) * (.048 * gloss + .21 * sheen);
+    material *= 1. - .35 * smoothstep(.96,1.62,tilt);
   }
-  color = vec4(material, texel.a);
+  // Feather just the silhouette instead of multisampling the whole screen.
+  float coverage = smoothstep(0., max(.0007,fwidth(edge)), edge);
+  color = vec4(material, stamp ? texel.a : coverage);
 }`;
 
-const panels = [
-  { hinge: [0,0], inward: [1,0], start: 1.67, duration: 1.58 },
-  { hinge: [1,0], inward: [-1,0], start: 1.84, duration: 1.58 },
-  { hinge: [0,1], inward: [0,-1], start: 1.16, duration: 1.95 },
-  { hinge: [0,0], inward: [0,1], start: 0, duration: 2.22 },
-];
-
-// Trace the cut edges of the original photographed paper in UV coordinates.
+// Photographed gold seam sampled from the original 900 x 1350 texture.
+// A continuous grid lets the tip roll before the hinge gathers speed.
 function paperMesh() {
   const points: number[] = [];
-  const strips: { first: number; count: number }[] = [];
-  const upper = (x: number) => x < .06 ? x * 1.5 :
-    x < .15 ? x + .03 : .18 + (x - .15) * .273 / .35;
-  const lower = (x: number) => .89 - .874 * x;
-  for (let panel = 0; panel < 4; panel++) {
-    const first = points.length / 2;
-    // Each pair spans a cross-section parallel to the hinge.
-    if (panel === 2) points.push(0,1,1,1);
-    for (let step = 0; step <= 100; step++) {
-      const x = step / 200;
-      if (panel < 2) {
-        const side = panel === 0 ? x : 1 - x;
-        points.push(side, upper(x), side, lower(x));
-      } else {
-        const y = panel === 2 ? lower(x) - .001 : upper(x) + .001;
-        points.push(x, y, 1 - x, y);
-      }
+  const heights = [0,.047,.089,.127,.1585,.1875,.2156,.243,.2696,.2963,.3222,.3504,.377,.4022,.4304,.4541];
+  const rows = 36;
+  for (let row=0; row<rows; row++) {
+    if (row) points.push(1,0,0,0,0,0);
+    for (let i=0; i<=30; i++) {
+      const x = i/30;
+      const y = heights[Math.min(i,30-i)];
+      points.push(x, y*row/rows, y*(rows-row)/rows, x, y*(row+1)/rows, y*(rows-row-1)/rows);
     }
-    strips.push({ first, count: points.length / 2 - first });
   }
-  strips.push({ first: points.length / 2, count: 4 });
-  points.push(0,0,1,0,0,1,1,1);
-  return { points: new Float32Array(points), strips };
+  const quad = points.length / 3;
+  points.push(0,0,0,1,0,0,0,1,0,1,1,0);
+  return { points: new Float32Array(points), quad };
 }
 
 export function preparePaper(canvas: HTMLCanvasElement, paper: HTMLImageElement, wax: HTMLImageElement) {
-  const context = canvas.getContext("webgl2", { alpha: true, antialias: true, depth: false, premultipliedAlpha: true });
+  const context = canvas.getContext("webgl2", { alpha: true, antialias: false, depth: false, premultipliedAlpha: true });
   if (!context) return null;
   const gl = context;
   const program = gl.createProgram();
@@ -182,7 +160,7 @@ export function preparePaper(canvas: HTMLCanvasElement, paper: HTMLImageElement,
   const location = (name: string) => gl.getUniformLocation(program, name);
   const uniforms = {
     angle: location("angle"), bend: location("bend"), aspect: location("aspect"),
-    hinge: location("hinge"), inward: location("inward"), stamp: location("stamp"),
+    twist: location("twist"), stampHeight: location("stampHeight"), stamp: location("stamp"),
     layer: location("layer"), shadow: location("shadow"), width: location("stampWidth"),
     progress: location("progress"), turning: location("turning"), cut: location("cut"),
   };
@@ -191,7 +169,7 @@ export function preparePaper(canvas: HTMLCanvasElement, paper: HTMLImageElement,
   gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
   gl.bufferData(gl.ARRAY_BUFFER, mesh.points, gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0);
-  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
 
   function texture(image: HTMLImageElement) {
     const map = gl.createTexture();
@@ -204,11 +182,12 @@ export function preparePaper(canvas: HTMLCanvasElement, paper: HTMLImageElement,
   }
   const surface = texture(paper);
   const seal = texture(wax);
+  const sealAspect = wax.naturalHeight / wax.naturalWidth;
   gl.enable(gl.BLEND);
   gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
   function draw(seconds: number, width: number, height: number, cut?: number) {
-    const ratio = Math.min(window.devicePixelRatio || 1, 2, 1500 / height);
+    const ratio = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(900000 / (width * height)));
     const w = Math.round(width * ratio);
     const h = Math.round(height * ratio);
     if (!w || !h) return;
@@ -218,48 +197,44 @@ export function preparePaper(canvas: HTMLCanvasElement, paper: HTMLImageElement,
       gl.viewport(0,0,w,h);
     }
     gl.clear(gl.COLOR_BUFFER_BIT);
+    if (cut === undefined && seconds >= lidDuration) return;
     gl.uniform1f(uniforms.aspect, height / width);
-    gl.uniform1f(uniforms.width, Math.min(155, Math.max(90, width * .31)) / width);
+    const stampSize = height <= 540 ? Math.min(.28 * width, .27 * height) : Math.min(155, Math.max(90, width * .31));
+    gl.uniform1f(uniforms.width, stampSize / width);
+    gl.uniform1f(uniforms.stampHeight, stampSize * sealAspect / width);
     gl.uniform1i(uniforms.turning, cut === undefined ? 0 : 1);
     if (cut !== undefined) {
       gl.uniform1f(uniforms.cut, cut);
       gl.bindTexture(gl.TEXTURE_2D, surface);
-      const quad = mesh.strips[4];
-      gl.drawArrays(gl.TRIANGLE_STRIP, quad.first, quad.count);
+      gl.drawArrays(gl.TRIANGLE_STRIP, mesh.quad, 4);
       return;
     }
-    gl.uniform1f(uniforms.progress, seconds / 2.7);
+
+    const t = Math.min(1, Math.max(0, seconds / lidDuration));
+    const eased = t * t * (3 - 2 * t);
+    const flex = Math.sin(Math.PI * eased);
+    const release = Math.sin(Math.PI * Math.min(1, t / .58)) ** 2;
+    gl.uniform1f(uniforms.progress, t);
+    gl.uniform1f(uniforms.angle, 1.92 * eased - .17 * flex);
+    gl.uniform1f(uniforms.bend, .34 * release + .18 * flex);
+    gl.uniform1f(uniforms.twist, .55 * release + .16 * flex);
     gl.uniform1i(uniforms.stamp, 0);
     gl.bindTexture(gl.TEXTURE_2D, surface);
-    panels.forEach(({ hinge, inward, start, duration }, index) => {
-      const t = Math.max(0, Math.min(1, (seconds - start) / duration));
-      if (t >= 1) return;
-      const eased = t * t * (3 - 2 * t);
-      const curve = Math.sin(eased * Math.PI);
-      gl.uniform2fv(uniforms.hinge, hinge);
-      gl.uniform2fv(uniforms.inward, inward);
-      gl.uniform1f(uniforms.angle, eased * 1.84);
-      gl.uniform1f(uniforms.bend, curve * (index === 3 ? .44 : .32));
-      const strip = mesh.strips[index];
-      if (t > 0) {
-        gl.uniform1i(uniforms.shadow, 1);
-        gl.drawArrays(gl.TRIANGLE_STRIP, strip.first, strip.count);
-      }
-      gl.uniform1i(uniforms.shadow, 0);
-      gl.drawArrays(gl.TRIANGLE_STRIP, strip.first, strip.count);
-      if (index === 3) {
-        gl.bindTexture(gl.TEXTURE_2D, seal);
-        gl.uniform1i(uniforms.stamp, 1);
-        const stamp = mesh.strips[4];
-        for (let step = 0; step <= 6; step++) {
-          gl.uniform1i(uniforms.shadow, step === 0 ? 1 : 0);
-          gl.uniform1f(uniforms.layer, step * .0026);
-          gl.drawArrays(gl.TRIANGLE_STRIP, stamp.first, stamp.count);
-        }
-      }
-    });
+    gl.uniform1i(uniforms.shadow, 1);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, mesh.quad);
+    gl.uniform1i(uniforms.shadow, 0);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, mesh.quad);
+    gl.bindTexture(gl.TEXTURE_2D, seal);
+    gl.uniform1i(uniforms.stamp, 1);
+    for (let step = 0; step <= 4; step++) {
+      gl.uniform1i(uniforms.shadow, step === 0 ? 1 : 0);
+      gl.uniform1f(uniforms.layer, step * .00385);
+      gl.drawArrays(gl.TRIANGLE_STRIP, mesh.quad, 4);
+    }
+    if (seconds === 0) gl.flush();
   }
   return {
+    ready: () => !gl.isContextLost(),
     draw,
     dispose() {
       gl.deleteTexture(surface);
