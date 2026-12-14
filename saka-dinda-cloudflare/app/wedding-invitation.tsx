@@ -275,9 +275,9 @@ export default function WeddingInvitation() {
 
       <section id="ayat" className="section verse-section">
         <p className="eyebrow">DALAM CINTA & RAHMAT-NYA</p><h2>Satu janji suci</h2><Ornament light />
-        <p className="verse-arabic" lang="ar" dir="rtl">{marriageVerse.arabic}</p>
-        <blockquote className="verse-translation"><p>“{marriageVerse.translationExcerpt}”</p><cite>Petikan terjemahan</cite></blockquote>
-        <a className="verse-reference" href={marriageVerse.source} target="_blank" rel="noopener noreferrer">{marriageVerse.reference}</a>
+        <p className="verse-arabic" lang="ar" dir="rtl">وَجَعَلَ بَيْنَكُمْ مَّوَدَّةً وَّرَحْمَةً</p>
+        <blockquote className="verse-translation"><p>“{marriageVerse.translationExcerpt}”</p></blockquote>
+        <a className="verse-reference" href={marriageVerse.source} target="_blank" rel="noopener noreferrer" aria-label="Baca Surah Ar-Rum ayat 21 selengkapnya di Qur’an Kemenag">Petikan {marriageVerse.reference}</a>
       </section>
 
       <section id="mempelai" className="section couple-section">
@@ -358,7 +358,16 @@ export default function WeddingInvitation() {
         <p className="gift-thanks">Terima kasih untuk setiap doa dan tanda kasih.</p>
       </section>
 
-      <footer className="section closing"><div className="section-content"><Flower2 size={32} strokeWidth={1} aria-hidden="true" /><h2>Terima kasih</h2><p>Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir untuk memberikan doa restu.</p><p className="closing-greeting">Wassalamu’alaikum warahmatullahi wabarakatuh.</p><Ornament light /><span className="eyebrow">DENGAN PENUH KEBAHAGIAAN</span><p className="closing-names">Putrasaka & Stia Dinda</p><span className="closing-date">16 . 01 . 2027</span><a href="#beranda" className="back-top" aria-label="Kembali ke awal undangan"><ArrowUp size={17} strokeWidth={1.5} /></a></div></footer>
+      <footer className="section closing">
+        <div className="section-content">
+          <Flower2 size={32} strokeWidth={1} aria-hidden="true" /><h2>Terima kasih</h2><p>Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir untuk memberikan doa restu.</p><p className="closing-greeting">Wassalamu’alaikum warahmatullahi wabarakatuh.</p><Ornament light /><span className="eyebrow">DENGAN PENUH KEBAHAGIAAN</span><p className="closing-names">Putrasaka & Stia Dinda</p><span className="closing-date">16 . 01 . 2027</span>
+          <figure className="closing-quote" lang="en">
+            <blockquote>“Love does not consist of gazing at each other, but in looking outward together in the same direction.”</blockquote>
+            <figcaption>Antoine de Saint-Exupéry</figcaption>
+          </figure>
+          <a href="#beranda" className="back-top" aria-label="Kembali ke awal undangan"><ArrowUp size={17} strokeWidth={1.5} /></a>
+        </div>
+      </footer>
 
       <WeddingMusic ref={audioRef} onPlaying={setMusicPlaying} onError={() => { setMusicError(true); setMusicPlaying(false); }} />
       <div className="music-controls"><button className="music-button motion-button" type="button" onClick={() => setMotionPaused((value) => !value)} aria-label={motionPaused ? "Putar latar video" : "Jeda latar video"} aria-pressed={!motionPaused} title={motionPaused ? "Putar video" : "Jeda video"}>{motionPaused ? <Play size={15} /> : <Pause size={15} />}</button><button className={musicPlaying ? "music-button playing" : "music-button"} type="button" onClick={toggleMusic} aria-label={musicPlaying ? "Matikan musik" : "Putar Beautiful in White"} aria-pressed={musicPlaying} title={musicPlaying ? "Matikan musik" : "Putar musik"}>{musicPlaying ? <Volume2 size={18} /> : <VolumeX size={18} />}</button>{musicError && <span role="status">Sentuh untuk memutar musik</span>}</div>

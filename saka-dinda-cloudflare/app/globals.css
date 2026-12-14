@@ -121,9 +121,8 @@ svg{flex-shrink:0}
 @keyframes letterReveal{from{transform:translateY(12px);opacity:.5}to{transform:translateY(0);opacity:1}}
 .verse-section{padding-top:90px;padding-bottom:90px}
 .verse-section::before{background:linear-gradient(180deg,#22111d91,#301422c7 23%,#2b1421bb 83%,#22111d91)}
-.verse-arabic{font-family:InvitationArabic,'Noto Naskh Arabic','Traditional Arabic',serif;font-size:25px;line-height:2.25;color:#f4dfb4;max-width:415px;margin:35px auto 27px;text-wrap:pretty;letter-spacing:0;font-synthesis:none}
-.verse-translation{max-width:330px;margin:0 auto;font-style:italic;font-size:18px;line-height:1.9;color:#f8e9d2}
-.verse-translation cite{display:block;font-family:var(--sans);font-size:8px;font-style:normal;letter-spacing:.1em;color:#d6c2a7;margin-top:14px}
+.verse-arabic{font-family:InvitationArabic,'Noto Naskh Arabic','Traditional Arabic',serif;font-size:25px;line-height:2.25;color:#f4dfb4;max-width:415px;margin:26px auto 16px;text-wrap:balance;letter-spacing:0;font-synthesis:none}
+.verse-translation{text-wrap:balance;max-width:310px;margin:0 auto;font-style:italic;font-size:18px;line-height:1.9;color:#f8e9d2}
 .verse-reference{display:inline-block;margin:20px auto 0;padding-bottom:4px;border-bottom:1px solid #d9b88460;font-family:var(--sans);font-size:10px;letter-spacing:.1em;color:var(--gold-light)}
 .verse-reference:hover{color:#fff3d9}
 .greeting{font-size:14px;font-style:italic;line-height:1.85;margin:0 auto 18px;max-width:310px}
@@ -263,6 +262,31 @@ svg{flex-shrink:0}
 .closing .ornament{margin-top:29px;margin-bottom:28px}
 .closing-names{font-family:var(--script);font-size:67px;line-height:1.35;color:#fff0d3;margin-top:24px}
 .closing-date{display:block;font-family:var(--sans);font-size:9px;letter-spacing:.21em;color:var(--gold-light);margin-top:10px}
+.closing-quote {
+  max-width: 340px;
+  margin: 32px auto 0;
+  color: #fff3df;
+  text-shadow: 0 2px 9px #2a0717a6;
+}
+.closing-quote::before {
+  content: "";
+  display: block;
+  width: 76px;
+  height: 1px;
+  margin: 0 auto 21px;
+  background: linear-gradient(90deg, transparent, var(--gold-light), transparent);
+}
+.closing-quote blockquote {
+  margin: 0;
+  font: italic 400 clamp(18px, 5vw, 21px)/1.5 var(--serif);
+  text-wrap: balance;
+}
+.closing-quote figcaption {
+  font: 500 11px/1.6 var(--sans);
+  color: #f7ddab;
+  letter-spacing: .085em;
+  margin-top: 12px;
+}
 .back-top{display:grid;place-items:center;width:38px;height:38px;border:1px solid #d8ba8380;border-radius:50%;color:var(--gold-light);margin:29px auto 0}
 .music-controls{position:fixed;z-index:30;right:max(18px,calc((100vw - 560px)/2 + 18px));bottom:calc(94px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px}
 .music-button{width:40px;height:40px;border:1px solid #e1be8290;border-radius:50%;background:#321828de;color:#f1ddb8;display:grid;place-items:center;box-shadow:0 3px 10px #33142620;backdrop-filter:blur(5px)}
