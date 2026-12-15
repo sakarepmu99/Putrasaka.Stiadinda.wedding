@@ -117,3 +117,15 @@
 #sendGallery a:only-child{display:flex;align-items:center;gap:16px;width:100%;text-align:left;overflow-wrap:anywhere}
 #sendGallery a:only-child img{width:96px;height:144px;object-fit:contain;border-radius:5px;box-shadow:0 3px 8px #57212524}
 #sendGallery a:only-child span{font-weight:600;text-decoration:underline;text-underline-offset:3px}
+
+
+#sendPhotoActions{margin-top:10px;border-top:1px solid var(--line);padding-top:12px}
+#sendPhotoActions .btn{width:100%;white-space:normal}
+#sendPhotoActions p{font:400 13px/1.45 var(--sans);margin:6px 0 0;color:var(--muted)}
+#sendShare{margin-top:13px}
+#sendSides{display:flex;gap:4px;background:#f4e9d5;padding:4px;border-radius:11px;margin:-6px 0 18px}
+#sendSides button{flex:1;min-width:0;background:transparent;color:var(--wine);font:500 13px/1.45 var(--sans);border:1px solid transparent;border-radius:8px;padding:8px 1px}
+#sendSides button[aria-pressed=true]{background:#fffcf5;border-color:#d3b789;box-shadow:0 2px 5px #51122214}
+#sendSides button:focus-visible{outline:2px solid var(--ruby)}
+#sendSides span{font-weight:400;font-size:12px;display:block;font-variant-numeric:tabular-nums}
+@media(max-width:380px){#sendSides button{font-size:12px}#sendSides span{font-size:11px}}

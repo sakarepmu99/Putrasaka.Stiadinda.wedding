@@ -16,7 +16,10 @@ function setupDispatch(root,seed,api) {
     if(type!=='digital')return 'other';
     return norm(r.group)==='papa dinda'?'photo':'link';
   }
-  let selected='', drafts, files=[], urls=[], defaultPhoto=null;
+  let selected='', side='', drafts, files=[], urls=[], defaultPhoto=null;
+  const linkSide=r=>norm(r.group).match(/^(saka|dinda)\b/)?.[1]||'other';
+  const inScope=r=>(!selected||channel(r)===selected)&&
+    (selected!=='link'||!side||linkSide(r)===side);
   const message=r=>{
     if(channel(r)==='photo')return state.photoTemplate.replace(photoTag,()=>r.name);
     if(channel(r)==='link')return state.template.replace(/\{(nama|link)\}/g,(_,k)=>k==='nama'?r.name:link(r));
@@ -119,18 +122,40 @@ function setupDispatch(root,seed,api) {
     return records.slice(heading+1).filter(r=>r.fields[name]).map(({row,fields:f})=>({row,no:f[id]||"",name:f[name],group:f[group]||"",type:f[type]||"",phone:f[phone]||"",sent:false}));
   }
 
-  function options(id,field,label){
+  function options(id,field,label,rows=state.rows){
     const counts=new Map();
-    state.rows.forEach(r=>counts.set(r[field],(counts.get(r[field])||0)+1));
+    rows.forEach(r=>counts.set(r[field],(counts.get(r[field])||0)+1));
     $(id).replaceChildren(new Option(id==='Group'?'Kategori':label,''));
     for(const [v,n] of counts) $(id).add(new Option((v||'Tanpa '+label.split(' ')[1])+' ('+n+')','='+v));
   }
-  function reset(){
-    selected='';
-    options('Type','type','Semua tipe');
-    options('Group','group','Semua keterangan');
-    $('Find').value=$('Status').value='';
+  function selectScope(kind,nextSide=''){
+    selected=kind;side=nextSide;
+    const rows=state.rows.filter(inScope);
+    options('Type','type','Semua tipe',rows);
+    options('Group','group','Semua keterangan',rows);
+    $('Find').value='';
     page=0; render();
+  }
+  function reset(){
+    $('Status').value='';
+    selectScope('');
+  }
+  const sides=[...$('Sides').querySelectorAll('button')].map(button=>{
+    button.onclick=()=>selectScope('link',button.dataset.side);
+    return {button,label:button.textContent,id:button.dataset.side};
+  });
+  function drawSides(links){
+    $('Sides').hidden=selected!=='link';
+    if(selected!=='link')return;
+    const bySide=index(links,linkSide);
+    for(const {button,label,id} of sides){
+      const rows=id?(bySide.get(id)||[]):links;
+      const sent=rows.filter(r=>r.sent).length;
+      button.hidden=id==='other'&&!rows.length;
+      button.setAttribute('aria-pressed',String(id===side));
+      button.setAttribute('aria-label',label+', '+sent+' dari '+rows.length+' sudah dikirim');
+      button.replaceChildren(el('b','',label),el('span','',sent+' / '+rows.length));
+    }
   }
   function el(tag,cls,txt){
     const node=document.createElement(tag);node.className=cls;node.textContent=txt;return node;
@@ -143,25 +168,22 @@ function setupDispatch(root,seed,api) {
   const guidance={
     paper:'Centang “Sudah diserahkan” saat undangan cetak sampai ke penerima.',
     photo:'Pilih Foto & pesan untuk melihat undangan keluarga dan pesan dengan tautan Google Maps. Periksa penerima sebelum mengirim.',
-    link:'WhatsApp membuka pesan dengan link sesuai nama. Pilih kontak jika nomor masih kosong, lalu centang setelah mengirim.',
+    link:'Angka menunjukkan jumlah yang sudah dikirim dari total tamu. Centang setelah mengirim di WhatsApp.',
     other:'Periksa kolom Tipe Undangan di Excel. Gunakan Hard Cover, Soft Cover, atau Digital.'
   };
   function drawChannels(list){
     const buckets=index(list,channel);
     const panel=$('Channels');
     panel.hidden=!list.length;
-    const notes={paper:'Hard Cover dan Soft Cover',link:'Digital selain Papa Dinda',photo:'Digital khusus Papa Dinda',other:'Tipe belum dikenali'};
+    drawSides(buckets.get('link')||[]);
+    const notes={paper:'Hard Cover dan Soft Cover',link:'Pilih Saka atau Dinda',photo:'Digital khusus Papa Dinda',other:'Tipe belum dikenali'};
     for(const [id,title] of Object.entries(titles)){
       const items=buckets.get(id)||[];
       let button=panel.querySelector('[data-kind="'+id+'"]');
       if(!button){
         button=el('button','','');
         button.dataset.kind=id;
-        button.onclick=()=>{
-          selected=selected===id?'':id;
-          $('Type').value=$('Group').value=$('Find').value='';
-          page=0;render();
-        };
+        button.onclick=()=>selectScope(selected===id?'':id);
         panel.append(button);
       }
       button.hidden=id==='other'&&!items.length;
@@ -187,49 +209,100 @@ function setupDispatch(root,seed,api) {
     }
     return photoRequest;
   }
-  async function showPhotos(){
-    if(!files.length&&document.getElementById('localPhotos')){
-      const images=JSON.parse(document.getElementById('localPhotos').textContent);
-      const {name,type,data}=images[0];
-      defaultPhoto??=new File([Uint8Array.from(atob(data),s=>s.charCodeAt(0))],name,{type});
-      files=[defaultPhoto];
-    }
-    if(!files.length&&!defaultPhoto){
-      $('Share').hidden=true;$('Remove').hidden=true;
-      $('PhotoHelp').textContent='Memuat foto undangan…';
-      $('Gallery').replaceChildren();
-      try{defaultPhoto=await loadDefault();}
-      catch{
-        if(!files.length){
-          $('PhotoHelp').textContent='Foto belum termuat. Coba lagi atau pilih foto dari perangkat.';
-          $('Remove').textContent='Coba lagi';$('Remove').hidden=false;
-        }
-        return;
-      }
-      if(!active||channel(active)!=='photo'||files.length)return;
-    }
-    if(!files.length)files=[defaultPhoto];
+  // wa.me accepts a text draft. Prepare a clipboard image separately and
+  // keep the system share sheet available for sending an actual attachment.
+  let photoRevision=0, prepared=null;
+  const canCopyPhoto=()=>!!(navigator.clipboard?.write && window.ClipboardItem);
+  async function prepareImage(file){
+    if(prepared?.source===file)return prepared;
+    const img=new Image(),url=URL.createObjectURL(file);
+    try{
+      img.src=url;await img.decode();
+      const canvas=document.createElement('canvas');
+      const scale=Math.min(1,3000/Math.max(img.naturalWidth,img.naturalHeight));
+      canvas.width=Math.round(img.naturalWidth*scale);
+      canvas.height=Math.round(img.naturalHeight*scale);
+      const ctx=canvas.getContext('2d');
+      ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.drawImage(img,0,0,canvas.width,canvas.height);
+      const encode=type=>new Promise(resolve=>canvas.toBlob(resolve,type,.95));
+      const [png,jpeg]=await Promise.all([canCopyPhoto()?encode('image/png'):null,
+        file.type==='image/webp'?encode('image/jpeg'):null]);
+      return {source:file,png,attachment:jpeg?new File([jpeg],'Undangan-Keluarga.jpg',{type:'image/jpeg'}):file};
+    }finally{URL.revokeObjectURL(url);}
+  }
+  const currentPhoto=rev=>rev===photoRevision&&$('Dialog').open&&active&&channel(active)==='photo';
+  function clearGallery(){
     urls.forEach(url=>URL.revokeObjectURL(url));urls=[];
     $('Gallery').replaceChildren();
-    for(const file of files){
+  }
+  async function showPhotos(){
+    const rev=++photoRevision;
+    clearGallery();
+    $('Share').hidden=$('ShareHelp').hidden=$('Direct').hidden=$('Remove').hidden=true;
+    $('PhotoHelp').textContent='Menyiapkan foto…';
+    try{
+      if(!files.length){
+        const image=await loadDefault();
+        if(!currentPhoto(rev))return;
+        defaultPhoto=image;files=[image];
+      }
+      const source=files[0];
+      const ready=await prepareImage(source);
+      if(!currentPhoto(rev))return;
+      prepared=ready;
+      const file=ready.attachment;
       const a=el('a','',''),img=el('img','','');
       const url=URL.createObjectURL(file);urls.push(url);
-      a.href=img.src=url;a.download=file.name;img.alt=file.name;
+      a.href=img.src=url;a.download=file.name;img.alt='Undangan keluarga';
       a.append(img,el('span','','Unduh foto undangan'));
       $('Gallery').append(a);
+      $('Remove').hidden=source===defaultPhoto;
+      $('Choose').textContent='Ganti foto';
+      $('Remove').textContent='Pakai foto awal';
+      let share=false;
+      try{share=!!navigator.share&&navigator.canShare({files:[file],text:message(active)});}catch{}
+      $('Share').hidden=$('ShareHelp').hidden=!share;
+      $('Direct').hidden=!ready.png;
+      $('PhotoHelp').textContent=ready.png?
+        'Teks terisi di chat. Tempel foto di kolom pesan, lalu periksa keduanya sebelum mengirim.':
+        'Unduh foto, buka WhatsApp dengan teks di bawah, lalu lampirkan foto di chat.';
+      updateDirect();
+    }catch{
+      if(!currentPhoto(rev))return;
+      $('PhotoHelp').textContent='Foto belum termuat. Coba lagi atau pilih foto dari perangkat.';
+      $('Remove').textContent='Muat ulang foto awal';$('Remove').hidden=false;
     }
-    $('Remove').hidden=!files.length||files[0]===defaultPhoto;
-    $('Choose').textContent=files.length?'Ganti foto':'Pilih foto';
-    $('Remove').textContent='Pakai foto awal';
-    let share=false;
-    try{share=files.length>0&&!!navigator.share&&navigator.canShare({files,text:message(active)});}catch{}
-    $('Share').hidden=!share;
-    $('PhotoHelp').textContent=(files.length?photoInstructions(share):'Pilih foto undangan dari perangkat ini. Pilihan berlaku untuk semua tamu Digital Foto selama halaman ini terbuka. ')+
-      'Tombol WA teks hanya membuka pesan. Lampirkan foto secara manual di WhatsApp.';
   }
-  function photoInstructions(share){
-    return share?'Pilih Bagikan foto & pesan, lalu cek isi dan kontak sebelum mengirim. ':'Unduh foto untuk dilampirkan secara manual. ';
+  function updateDirect(){
+    const phone=$('Phone').value.trim();
+    $('Direct').disabled=!!phone&&!digits(phone);
+    $('Direct').textContent=phone?'Salin foto & buka WhatsApp ↗':'Salin foto & pilih kontak WA ↗';
   }
+  $('Direct').onclick=async()=>{
+    const rev=photoRevision, dest=$('WA').getAttribute('href');
+    if(!dest||!currentPhoto(rev)||!prepared?.png||$('Direct').hidden)return;
+    if(active.sent&&!confirm('Sudah ditandai dikirim. Buka WhatsApp lagi?'))return;
+    $('Direct').disabled=true;
+    try{
+      await navigator.clipboard.write([new ClipboardItem({'image/png':prepared.png})]);
+    }catch{
+      if(currentPhoto(rev)){
+        $('PhotoHelp').textContent='Foto gagal disalin. Unduh foto dan lampirkan di chat, atau gunakan menu berbagi jika tersedia.';
+        $('WA').focus();updateDirect();
+      }
+      return;
+    }
+    if(!currentPhoto(rev))return;
+    updateDirect();
+    if(dest!==$('WA').getAttribute('href'))return;
+    $('PhotoHelp').textContent='Foto disalin. Tempel di chat WhatsApp. Jika tidak bisa ditempel, unduh foto dan lampirkan secara manual.';
+    const a=document.createElement('a');
+    a.href=dest;a.rel='noopener noreferrer';
+    a.target=navigator.userActivation?.isActive?'_blank':'_self';
+    document.body.append(a);a.click();a.remove();
+  };
+  $('Dialog').addEventListener('close',()=>{photoRevision++;clearGallery();});
   $('Choose').onclick=()=>$('Images').click();
   $('Images').onchange=()=>{
     const picked=Array.from($('Images').files);$('Images').value='';
@@ -240,11 +313,12 @@ function setupDispatch(root,seed,api) {
     files=picked;$('Note').textContent='';showPhotos();
   };
   $('Remove').onclick=()=>{files=[];showPhotos();};
-  $('Share').onclick=async e=>{
-    if(channel(active)!=='photo'||!files.length)return;
+  $('Share').onclick=async()=>{
+    const rev=photoRevision;
+    if(!currentPhoto(rev)||$('Share').hidden||!prepared)return;
     if(active.sent&&!confirm('Sudah ditandai dikirim. Bagikan lagi?'))return;
-    try{await navigator.share({files,text:message(active)});}
-    catch(err){if(err.name!=='AbortError')$('Note').textContent='Salin pesan lalu lampirkan foto di WhatsApp secara manual.';}
+    try{await navigator.share({files:[prepared.attachment],text:message(active)});}
+    catch(err){if(currentPhoto(rev)&&err.name!=='AbortError')$('PhotoHelp').textContent='Gagal berbagi. Unduh foto dan lampirkan di chat WhatsApp.';}
   };
   const meta=r=>[r.type,r.group,'Baris '+r.row,r.phone].filter(Boolean).join(' · ');
   function guard(e,r){
@@ -256,7 +330,7 @@ function setupDispatch(root,seed,api) {
     const repeat=r=>names.get(norm(r.name)).length>1||(phones.get(digits(r.phone))||[]).length>1;
     const q=norm($('Find').value), status=$('Status').value;
     drawChannels(list);
-    const filtered=list.filter(r=>(!selected||channel(r)===selected)&&
+    const filtered=list.filter(r=>inScope(r)&&
       (!$('Type').value||$('Type').value==='='+r.type)&&(!$('Group').value||$('Group').value==='='+r.group)&&
       (!q||norm([r.name,r.group,r.phone,digits(r.phone),r.type].join(' ')).includes(q))&&
       (!status||(status==='pending'&&!r.sent)||(status==='done'&&r.sent)||(status==='duplicate'&&repeat(r))||(status==='missing'&&!r.phone)));
@@ -317,6 +391,7 @@ function setupDispatch(root,seed,api) {
     const phone=$('Phone').value.trim();
     const ok=!phone||digits(phone);
     $('SavePhone').disabled=!ok;
+    if(channel(active)==='photo')updateDirect();
     $('PhoneNote').textContent=!ok?'Nomor belum valid. Gunakan 08… atau kode negara.':!phone?'Pilih kontak saat WhatsApp terbuka.':'Tujuan WhatsApp +'+digits(phone);
     if(ok&&['photo','link'].includes(channel(active)))$('WA').href=target(active,phone);else $('WA').removeAttribute('href');
     $('Note').textContent='';
@@ -331,12 +406,12 @@ function setupDispatch(root,seed,api) {
     $('Phone').value=r.phone;$('Preview').value=message(r);
     $('Open').hidden=kind!=='link';$('Open').removeAttribute('href');
     $('WA').removeAttribute('href');$('Share').hidden=true;
-    $('WA').textContent=kind==='photo'?'WA teks ↗':'WhatsApp ↗';
+    $('WA').textContent=kind==='photo'?'Buka WA dengan teks ↗':'WhatsApp ↗';
     $('Photos').hidden=kind!=='photo';
     if(kind==='link')$('Open').href=link(r);
-    if(kind==='photo')showPhotos();
     if(digital)updatePhone();
     show(r.name,false);
+    if(kind==='photo')showPhotos();
   }
   $('Phone').oninput=updatePhone;
   $('WA').onclick=e=>guard(e,active);
@@ -399,7 +474,7 @@ function setupDispatch(root,seed,api) {
   };
   $('Clear').onclick=()=>{
     if(!confirm('Hapus data lokal, nomor tambahan, status, dan perubahan pesan? '+(seed?'Daftar awal tetap ada di file pribadi ini.':'')))return;
-    try{localStorage.removeItem(key);files=[];urls.forEach(u=>URL.revokeObjectURL(u));urls=[];$('Gallery').replaceChildren();state=fresh();warn('');results=null;reset();}
+    try{localStorage.removeItem(key);prepared=null;files=[];urls.forEach(u=>URL.revokeObjectURL(u));urls=[];$('Gallery').replaceChildren();state=fresh();warn('');results=null;reset();}
     catch{warn('Tidak bisa menghapus penyimpanan browser.');}
   };
   $('Match').hidden=!api;

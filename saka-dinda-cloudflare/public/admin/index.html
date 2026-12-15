@@ -239,7 +239,7 @@
       .cap{font-size:10px}
     }
   </style>
-  <link rel="stylesheet" href="/admin/dispatch.css?v=foto1">
+  <link rel="stylesheet" href="/admin/dispatch.css?v=sebar2">
 </head>
 <body>
   <main id="login" class="loginScreen hidden">
@@ -280,6 +280,12 @@
     <progress id="sendBar" value="0" max="1" aria-label="Progres pengiriman"></progress>
   </div>
   <div id="sendChannels" role="group" aria-label="Pantau per jenis pengiriman"></div>
+  <div id="sendSides" role="group" aria-label="Tamu Digital Link" hidden>
+    <button type="button" data-side="">Semua</button>
+    <button type="button" data-side="saka">Saka</button>
+    <button type="button" data-side="dinda">Dinda</button>
+    <button type="button" data-side="other" hidden>Lainnya</button>
+  </div>
   <div id="sendAlert" role="status"></div>
   <div class="send-filters">
     <input id="sendFind" type="search" aria-label="Cari tamu" placeholder="Cari nama, keterangan, atau nomor WA">
@@ -292,6 +298,7 @@
   <div id="sendList"></div>
   <div class="send-pager"><button class="btn" id="sendPrev">← Sebelumnya</button><span id="sendPage"></span><button class="btn" id="sendNext">Berikutnya →</button></div>
   <details class="send-help"><summary>Data pribadi & cara menyimpan</summary>
+    <p>Untuk memisahkan Digital Link, awali Keterangan dengan Saka atau Dinda, misalnya “Saka SMA” atau “Dinda Kuliah”. Baris tanpa awalan tersebut tetap ada di Semua dan Lainnya.</p>
     <p>Impor membaca sheet Daftar Undangan saja. Kolom Nama wajib diisi. Hard Cover dan Soft Cover masuk Print. Digital dengan keterangan Papa Dinda masuk Digital Foto. Tamu Digital lainnya masuk Digital Link.</p><p>Nomor WA bisa ditambahkan di kolom WhatsApp atau lewat detail tamu digital. Nomor kosong membuka pemilih kontak WhatsApp.</p>
     <p>Nama, nomor, dan status disimpan di browser ini, terpisah dari data RSVP. Gunakan perangkat pribadi. Pilih Cadangkan untuk menyimpan salinan JSON. Pulihkan lewat Impor Excel. Cadangan mencakup kedua format pesan dan status, tanpa lampiran foto. Jaga kerahasiaan file tersebut.</p>
     <button id="sendClear" class="send-link">Hapus data tersimpan dari browser ini</button>
@@ -309,11 +316,16 @@
       <h4>Foto undangan keluarga</h4>
       <div id="sendGallery"></div>
       <div class="send-tools"><button id="sendChoose" class="send-link">Pilih foto</button><input type="file" hidden id="sendImages" accept="image/jpeg,image/png,image/webp"><button id="sendRemove" class="send-link" hidden>Pakai foto awal</button></div>
-      <p id="sendPhotoHelp"></p>
+      <div id="sendPhotoActions">
+        <button id="sendDirect" class="btn primary" hidden>Salin foto &amp; buka WhatsApp ↗</button>
+        <p id="sendPhotoHelp" role="status"></p>
+        <button id="sendShare" class="btn" hidden>Bagikan foto &amp; teks via HP</button>
+        <p id="sendShareHelp" hidden>Pilih WhatsApp, lalu pilih kontak. Periksa foto dan teks sebelum mengirim.</p>
+      </div>
     </div>
     <label for="sendPreview">Pesan undangan</label>
     <textarea id="sendPreview" readonly rows="9"></textarea>
-    <div class="send-tools"><button id="sendCopy" class="btn">Salin pesan</button><a class="btn" id="sendOpen" target="_blank" rel="noopener noreferrer">Lihat undangan</a><a class="btn primary" id="sendWA" target="_blank" rel="noopener noreferrer">WhatsApp ↗</a><button id="sendShare" class="btn primary" hidden>Bagikan foto &amp; pesan</button></div>
+    <div class="send-tools"><button id="sendCopy" class="btn">Salin pesan</button><a class="btn" id="sendOpen" target="_blank" rel="noopener noreferrer">Lihat undangan</a><a class="btn primary" id="sendWA" target="_blank" rel="noopener noreferrer">WhatsApp ↗</a></div>
     </div>
     <div id="sendPaper" hidden><p>Serahkan undangan cetak sesuai tipe di atas, lalu centang “Sudah diserahkan” di daftar tamu.</p><p id="sendPaperState"></p></div>
   </div>
@@ -391,7 +403,7 @@
       </div>
     </form>
   </dialog>
-  <script src="/admin/dispatch.js?v=foto1"></script>
+  <script src="/admin/dispatch.js?v=sebar2"></script>
   <script>
     (() => {
       'use strict';
