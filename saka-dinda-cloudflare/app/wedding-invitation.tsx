@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowDown, ArrowUp, CalendarDays, Check, ChevronDown, ClipboardCheck, Copy, Flower2, Gift, Heart, ImageIcon, MapPin, MessageCircle, Volume2, VolumeX, X } from "lucide-react";
 import { gallery, giftAccounts, loveStory, marriageVerse, motion, wedding } from "@/lib/wedding-data";
+import { enableReelDrag, startPageScroll } from "./invitation-scroll";
 import VideoBackground from "./video-background";
 import EnvelopeCover, { openingDurationMs } from "./envelope-cover";
 import WeddingMusic, { type MusicHandle } from "./wedding-music";
@@ -130,18 +131,20 @@ function MomentGallery({ openPhoto }: { openPhoto: (index: number) => void }) {
 
   useEffect(() => {
     const reel = reelRef.current;
-    if (!reel || !("IntersectionObserver" in window)) return;
+    if (!reel) return;
+    const detach = enableReelDrag(reel);
+    if (!("IntersectionObserver" in window)) return detach;
     const observer = new IntersectionObserver(([entry]) => {
       reel.toggleAttribute("data-offscreen", !entry.isIntersecting);
     });
     observer.observe(reel);
-    return () => observer.disconnect();
+    return () => { observer.disconnect(); detach(); };
   }, []);
 
   function photoButton(photo: (typeof gallery)[number], index: number, inReel = false) {
     return <button key={photo.src} type="button" onClick={() => openPhoto(index)}
       tabIndex={inReel ? -1 : 0} aria-label={`Perbesar foto ${index + 1}. ${photo.alt}`}>
-      <img src={photo.src} alt={photo.alt} loading="lazy" decoding="async"
+      <img src={photo.src} alt={photo.alt} draggable={false} loading="lazy" decoding="async"
         style={{ objectPosition: photo.position }} />
     </button>;
   }
@@ -155,7 +158,7 @@ function MomentGallery({ openPhoto }: { openPhoto: (index: number) => void }) {
         </div>)}
       </div>
     </div>
-    <p className="gallery-hint">Sentuh foto untuk memperbesar</p>
+    <p className="gallery-hint">Geser foto atau ketuk untuk memperbesar</p>
     <div className="gallery-grid">
       {gallery.slice(0, 9).map((photo, index) => photoButton(photo, index))}
     </div>
@@ -234,6 +237,10 @@ export default function WeddingInvitation() {
       setRsvpStatus("Konfirmasi Anda sudah tercatat. Anda dapat memperbaruinya di sini.");
     }).catch(() => {});
     return () => { cancelled = true; };
+  }, [phase]);
+
+  useEffect(() => {
+    if (phase === "open") return startPageScroll();
   }, [phase]);
 
   async function playMusic() {
