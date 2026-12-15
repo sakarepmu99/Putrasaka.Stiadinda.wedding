@@ -866,3 +866,26 @@ body:has(.photo-dialog[open]) .gallery-track{animation-play-state:paused}
   .invitation .music-controls{width:calc(100% - 28px);right:14px}
   .scroll-control .scroll-trigger{min-width:60px;gap:2px;font-size:11px}
 }
+
+/* Reveal once above the fixed navigation without moving surrounding content. */
+@media (prefers-reduced-motion:no-preference) {
+  .invitation [data-entrance="waiting"]{opacity:0}
+  .invitation [data-entrance="shown"]{
+    animation:invitationTextIn .76s cubic-bezier(.2,.68,.26,1) var(--entrance-delay,0ms) backwards
+  }
+  .invitation :is(h2,.nickname,.closing-names)[data-entrance="shown"]{
+    --entrance-rise:19px;animation-duration:.94s
+  }
+  .invitation .ornament[data-entrance="shown"]{animation-name:invitationFlourishIn;animation-duration:.9s}
+  .invitation :is(.verse-arabic,.verse-translation,.closing-quote)[data-entrance="shown"]{
+    --entrance-rise:8px;animation-duration:1s
+  }
+  @keyframes invitationTextIn{
+    from{opacity:0;transform:translate3d(0,var(--entrance-rise,13px),0)}
+    to{opacity:1;transform:translate3d(0,0,0)}
+  }
+  @keyframes invitationFlourishIn{
+    from{opacity:0;transform:scaleX(.6)}
+    to{opacity:1;transform:scaleX(1)}
+  }
+}

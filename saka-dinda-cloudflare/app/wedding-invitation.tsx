@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowDown, ArrowUp, CalendarDays, Check, ChevronDown, ClipboardCheck, Copy, Flower2, Gift, Heart, ImageIcon, MapPin, MessageCircle, Volume2, VolumeX, X } from "lucide-react";
 import { gallery, giftAccounts, loveStory, marriageVerse, motion, wedding } from "@/lib/wedding-data";
-import { enableReelDrag } from "./invitation-scroll";
+import { enableReelDrag, revealInvitationText } from "./invitation-scroll";
 import ScrollControl from "./scroll-control";
 import VideoBackground from "./video-background";
 import EnvelopeCover, { openingDurationMs } from "./envelope-cover";
@@ -192,6 +192,7 @@ export default function WeddingInvitation() {
   const [lightbox, setLightbox] = useState(0);
   const audioRef = useRef<MusicHandle>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const invitationRef = useRef<HTMLElement>(null);
   const heroTitleRef = useRef<HTMLHeadingElement>(null);
   const openTimer = useRef<number | null>(null);
 
@@ -214,6 +215,10 @@ export default function WeddingInvitation() {
       window.scrollTo({ top: 0, behavior: "instant" });
     }
     return () => { document.body.style.overflow = ""; };
+  }, [phase]);
+
+  useEffect(() => {
+    if (phase === "open" && invitationRef.current) return revealInvitationText(invitationRef.current);
   }, [phase]);
 
   useEffect(() => {
@@ -311,7 +316,7 @@ export default function WeddingInvitation() {
 
     {phase !== "sealed" && <div className="invitation-scene"><VideoBackground {...motion.couple} enabled={motionReady} eager position="50% 34%" /></div>}
 
-    <main className={`invitation ${phase === "sealed" ? "is-sealed" : phase === "open" ? "is-open" : "is-opening"}`} inert={phase !== "open"} aria-hidden={phase !== "open"}>
+    <main ref={invitationRef} className={`invitation ${phase === "sealed" ? "is-sealed" : phase === "open" ? "is-open" : "is-opening"}`} inert={phase !== "open"} aria-hidden={phase !== "open"}>
       <section id="beranda" className="hero nav-section">
         <div className="hero-copy"><p className="eyebrow">THE WEDDING OF</p><h1 tabIndex={-1} ref={heroTitleRef} className="hero-names couple-names"><CoupleNames /></h1><Ornament /><p className="hero-date">{wedding.dateLabel}</p><p className="hero-city">JAKARTA TIMUR</p></div>
         <a className="scroll-hint" href="#mempelai"><span>Sebuah awal untuk selamanya</span><ChevronDown size={22} strokeWidth={1.4} /><small>GULIR UNTUK MELIHAT UNDANGAN</small></a>

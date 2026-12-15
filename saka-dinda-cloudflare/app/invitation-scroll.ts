@@ -167,3 +167,45 @@ export function enableReelDrag(reel: HTMLElement) {
   window.addEventListener("blur", reset, options);
   return () => { reset(); controller.abort(); };
 }
+
+// Static copy only. The opening, forms, controls and guest data stay independent.
+export function revealInvitationText(root: HTMLElement) {
+  const motion = window.matchMedia(reducedMotion);
+  if (motion.matches || !("IntersectionObserver" in window)) return;
+
+  const blocks = root.querySelectorAll<HTMLElement>([
+    ".section > :is(.eyebrow, h2, .ornament, .intro, .greeting, .couple-prayer, .couple-and)",
+    ".section-content > :is(.eyebrow, h2, .ornament, p, .closing-date, .closing-quote)",
+    ".verse-arabic, .verse-translation, .identity-copy > *",
+    ".event-date, .countdown-caption, .countdown, .event-list article, .venue > :is(h3, p)",
+    ".story-timeline article > div > *, .gallery-hint, .guestbook > h3, .gift-thanks",
+  ].join(", "));
+
+  const observer = new IntersectionObserver(entries => {
+    let order = 0;
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      const block = entry.target as HTMLElement;
+      observer.unobserve(block);
+      // Stagger only items entering together. Never queue long delays on a fast flick.
+      block.style.setProperty("--entrance-delay", Math.min(order++, 3) * 85 + "ms");
+      block.dataset.entrance = "shown";
+    }
+  }, { rootMargin: "0px 0px -78px 0px" });
+
+  blocks.forEach(block => {
+    block.dataset.entrance = "waiting";
+    observer.observe(block);
+  });
+
+  function clear() {
+    observer.disconnect();
+    motion.removeEventListener("change", clear);
+    blocks.forEach(block => {
+      delete block.dataset.entrance;
+      block.style.removeProperty("--entrance-delay");
+    });
+  }
+  motion.addEventListener("change", clear);
+  return clear;
+}
