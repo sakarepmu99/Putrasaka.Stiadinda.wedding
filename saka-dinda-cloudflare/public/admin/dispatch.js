@@ -6,18 +6,33 @@ function setupDispatch(root,seed,api) {
   const initial="Kepada Yth.\n{nama}\n\nAssalamu’alaikum warahmatullahi wabarakatuh.\n\nDengan penuh kebahagiaan, kami mengundang Bapak/Ibu/Saudara/i untuk menghadiri pernikahan kami, Putrasaka & Stia Dinda, pada Sabtu, 16 Januari 2027.\n\nSilakan buka undangan berikut untuk melihat detail acara dan mengonfirmasi kehadiran.\n{link}\n\nKehadiran dan doa restu Bapak/Ibu/Saudara/i akan sangat berarti bagi kami.\n\nWassalamu’alaikum warahmatullahi wabarakatuh.\n\nSalam hangat,\nPutrasaka & Stia Dinda";
   const valid=t=>typeof t==='string'&&t.length<=1600&&['{nama}','{link}'].every(tag=>t.split(tag).length===2);
   const link=r=>'https://putrasaka-stiadinda-wedding.pages.dev/?to='+encodeURIComponent(r.name);
-  const message=r=>state.template.replace(/\{(nama|link)\}/g,(_,k)=>k==='nama'?r.name:link(r));
+  const photoInitial="Assalamu’alaikum Warahmatullahi Wabarakatuh.\nKepada Yth.\n[Tamu Undangan]\n\nTanpa mengurangi rasa hormat, perkenankan kami mengundang Bapak/Ibu/Saudara/i untuk hadir dan memberikan doa restu pada acara pernikahan putra & putri kami:\n\nNovian Putrasaka Nugraha\ndengan\nStia Dinda Ayu Paradillah\n\nYang insyaAllah akan dilaksanakan pada:\n* Hari/Tanggal: Sabtu, 16 Januari 2027\n* Akad Nikah: Pukul 09.00 - 10.00 WIB\n* Resepsi: Pukul 10.30 - 13.00 WIB\n* Tempat: Masjid Jami’ Al Muhajirin RRB\n(Rusunawa Rawabebek, RT 001/RW 17, Kel. Pulo Gebang, Kec. Cakung, Jakarta Timur)\n\n📍 Petunjuk Arah (Google Maps):\nhttps://maps.app.goo.gl/2Uf5DSwpfhHcvVqp6\n\nMerupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir untuk memberikan doa restu kepada kedua mempelai. Atas perhatian dan kehadirannya, kami ucapkan terima kasih.\n\nWassalamu’alaikum Warahmatullahi Wabarakatuh.\n\nHormat kami,\nKel. Bapak Sarwono (Saka) & Kel. Bapak Tugiman (Dinda)";
+  const photoTag=/\[Tamu Undangan\]|\{nama\}/g;
+  const validPhoto=t=>typeof t==='string'&&t.length<=1600&&t.match(photoTag)?.length===1&&!/\{link\}|putrasaka-stiadinda-wedding\.pages\.dev/i.test(t);
+  const titles={paper:'Print',link:'Digital Link',photo:'Digital Foto',other:'Cek tipe'};
+  function channel(r){
+    const type=norm(r.type);
+    if(type==='hard cover'||type==='soft cover')return 'paper';
+    if(type!=='digital')return 'other';
+    return norm(r.group)==='papa dinda'?'photo':'link';
+  }
+  let selected='', drafts, files=[], urls=[];
+  const message=r=>{
+    if(channel(r)==='photo')return state.photoTemplate.replace(photoTag,()=>r.name);
+    if(channel(r)==='link')return state.template.replace(/\{(nama|link)\}/g,(_,k)=>k==='nama'?r.name:link(r));
+    return '';
+  };
   function digits(s) {
     const n=s.replace(/[\s().-]/g,'').replace(/^\+/,'').replace(/^08/,'628').replace(/^8/,'628');
     return /^[1-9]\d{7,14}$/.test(n)?n:'';
   }
   const target=(r,phone)=>'https://wa.me/'+digits(phone)+'?text='+encodeURIComponent(message(r));
-  const fresh=()=>({rows:seed?seed.map(r=>({...r})):[],template:initial});
+  const fresh=()=>({rows:seed?seed.map(r=>({...r})):[],template:initial,photoTemplate:photoInitial});
   let state=fresh(), page=0, active=null, results=null;
   const limit=24;
   const warn=s=>$('Alert').textContent=s;
   function check(data) {
-    if(!valid(data?.template)||!Array.isArray(data.rows)||!data.rows.length||data.rows.length>5000)
+    if(!valid(data?.template)||!validPhoto(data.photoTemplate??photoInitial)||!Array.isArray(data.rows)||data.rows.length>5000)
       throw Error('Gunakan daftar berisi 1 hingga 5.000 nama atau cadangan yang valid.');
     const seen=new Set();
     const rows=data.rows.map(r=>{
@@ -27,7 +42,7 @@ function setupDispatch(root,seed,api) {
       seen.add(r.row);
       return {row:r.row,no:r.no,name:r.name.trim(),type:r.type,group:r.group,phone:r.phone.trim(),sent:r.sent};
     });
-    return {rows,template:data.template};
+    return {rows,template:data.template,photoTemplate:data.photoTemplate??photoInitial};
   }
   function save(){
     try {localStorage.setItem(key,JSON.stringify(state));}
@@ -111,6 +126,7 @@ function setupDispatch(root,seed,api) {
     for(const [v,n] of counts) $(id).add(new Option((v||'Tanpa '+label.split(' ')[1])+' ('+n+')','='+v));
   }
   function reset(){
+    selected='';
     options('Type','type','Semua tipe');
     options('Group','group','Semua keterangan');
     $('Find').value=$('Status').value='';
@@ -124,6 +140,82 @@ function setupDispatch(root,seed,api) {
     for(const r of rows){const k=get(r);if(k){if(!m.has(k))m.set(k,[]);m.get(k).push(r);}}
     return m;
   }
+  const guidance={
+    paper:'Centang “Sudah diserahkan” saat undangan cetak sampai ke penerima.',
+    photo:'Pilih Foto & pesan untuk melihat draf dengan petunjuk arah. Periksa penerima dan lampirkan undangan serta denah sebelum mengirim.',
+    link:'WhatsApp membuka pesan dengan link sesuai nama. Pilih kontak jika nomor masih kosong, lalu centang setelah mengirim.',
+    other:'Periksa kolom Tipe Undangan di Excel. Gunakan Hard Cover, Soft Cover, atau Digital.'
+  };
+  function drawChannels(list){
+    const buckets=index(list,channel);
+    const panel=$('Channels');
+    panel.hidden=!list.length;
+    const notes={paper:'Hard Cover dan Soft Cover',link:'Digital selain Papa Dinda',photo:'Digital khusus Papa Dinda',other:'Tipe belum dikenali'};
+    for(const [id,title] of Object.entries(titles)){
+      const items=buckets.get(id)||[];
+      let button=panel.querySelector('[data-kind="'+id+'"]');
+      if(!button){
+        button=el('button','','');
+        button.dataset.kind=id;
+        button.onclick=()=>{
+          selected=selected===id?'':id;
+          $('Type').value=$('Group').value=$('Find').value='';
+          page=0;render();
+        };
+        panel.append(button);
+      }
+      button.hidden=id==='other'&&!items.length;
+      button.setAttribute('aria-pressed',String(selected===id));
+      const n=items.filter(r=>r.sent).length;
+      const meter=el('progress','','');
+      meter.max=items.length||1;meter.value=n;meter.setAttribute('aria-label',title);
+      button.replaceChildren(el('b','',title),el('small','send-sub',notes[id]),el('strong','',n+' / '+items.length),meter,el('small','',(items.length-n)+' tersisa'));
+      button.setAttribute('aria-label',title+', '+n+' dari '+items.length+' sudah dibagikan');
+    }
+    panel.style.gridTemplateColumns=buckets.has('other')?'repeat(2,minmax(0,1fr))':'';
+  }
+  function showPhotos(){
+    if(!files.length&&document.getElementById('localPhotos')){
+      const images=JSON.parse(document.getElementById('localPhotos').textContent);
+      files=images.map(({name,type,data})=>new File([Uint8Array.from(atob(data),s=>s.charCodeAt(0))],name,{type}));
+    }
+    urls.forEach(url=>URL.revokeObjectURL(url));urls=[];
+    $('Gallery').replaceChildren();
+    for(const file of files){
+      const a=el('a','',''),img=el('img','','');
+      const url=URL.createObjectURL(file);urls.push(url);
+      a.href=img.src=url;a.download=file.name;img.alt=file.name;
+      a.append(img,el('span','','Unduh '+(file.name.length>22?file.name.slice(0,18)+'…':file.name)));
+      $('Gallery').append(a);
+    }
+    $('Remove').hidden=!files.length;
+    $('Choose').textContent=files.length?'Ganti foto':'Pilih foto';
+    $('Remove').textContent=seed?'Pakai foto awal':'Lepas foto';
+    let share=false;
+    try{share=files.length>0&&!!navigator.share&&navigator.canShare({files,text:message(active)});}catch{}
+    $('Share').hidden=!share;
+    $('PhotoHelp').textContent=(files.length?photoInstructions(share):'Pilih foto undangan dan denah dari perangkat ini. Pilihan berlaku untuk semua tamu Digital Foto selama halaman ini terbuka. ')+
+      'Tombol WA teks hanya membuka pesan. Lampirkan foto secara manual di WhatsApp.';
+  }
+  function photoInstructions(share){
+    return share?'Pilih Bagikan foto & pesan, lalu cek isi dan kontak sebelum mengirim. ':'Unduh foto untuk dilampirkan secara manual. ';
+  }
+  $('Choose').onclick=()=>$('Images').click();
+  $('Images').onchange=()=>{
+    const picked=Array.from($('Images').files);$('Images').value='';
+    if(!picked.length)return;
+    if(picked.length>2||picked.some(f=>!/^image\/(jpeg|png|webp)$/.test(f.type)||!f.size||f.size>12*1024*1024)){
+      $('Note').textContent='Pilih satu atau dua foto JPG, PNG, atau WebP, maksimal 12 MB per foto.';return;
+    }
+    files=picked;$('Note').textContent='';showPhotos();
+  };
+  $('Remove').onclick=()=>{files=[];showPhotos();};
+  $('Share').onclick=async e=>{
+    if(channel(active)!=='photo'||!files.length)return;
+    if(active.sent&&!confirm('Sudah ditandai dikirim. Bagikan lagi?'))return;
+    try{await navigator.share({files,text:message(active)});}
+    catch(err){if(err.name!=='AbortError')$('Note').textContent='Salin pesan lalu lampirkan foto di WhatsApp secara manual.';}
+  };
   const meta=r=>[r.type,r.group,'Baris '+r.row,r.phone].filter(Boolean).join(' · ');
   function guard(e,r){
     if(r.sent&&!confirm('Baris ini sudah ditandai dikirim. Buka WhatsApp lagi?'))e.preventDefault();
@@ -133,15 +225,16 @@ function setupDispatch(root,seed,api) {
     const names=index(list,r=>norm(r.name)), phones=index(list,r=>digits(r.phone));
     const repeat=r=>names.get(norm(r.name)).length>1||(phones.get(digits(r.phone))||[]).length>1;
     const q=norm($('Find').value), status=$('Status').value;
-    const filtered=list.filter(r=>
+    drawChannels(list);
+    const filtered=list.filter(r=>(!selected||channel(r)===selected)&&
       (!$('Type').value||$('Type').value==='='+r.type)&&(!$('Group').value||$('Group').value==='='+r.group)&&
       (!q||norm([r.name,r.group,r.phone,digits(r.phone),r.type].join(' ')).includes(q))&&
       (!status||(status==='pending'&&!r.sent)||(status==='done'&&r.sent)||(status==='duplicate'&&repeat(r))||(status==='missing'&&!r.phone)));
     $('Total').textContent=total?total+' tamu · '+[...index(list,r=>r.type||'Tanpa tipe')].map(([k,v])=>v.length+' '+k).join(' · '):'Belum ada tamu';
     $('Count').textContent=done;
-    $('Remain').textContent=(total-done)+' belum dikirim';
+    $('Remain').textContent=(total-done)+' belum dibagikan';
     $('Bar').max=total||1;$('Bar').value=done;
-    $('Guide').textContent=total?'Tanpa nomor, pilih kontak di WhatsApp. Periksa nama, kirim pesan, lalu centang “Sudah dikirim” di sini. '+(results?'RSVP dicocokkan berdasarkan nama saja. Periksa kembali di tab RSVP.':''):'Pilih Impor Excel untuk membuka sheet Daftar Undangan atau memulihkan cadangan JSON. Data tetap di browser ini.';
+    $('Guide').textContent=total?((guidance[selected]||'Pilih kategori di atas untuk melihat daftarnya. Centang setiap undangan setelah dibagikan.')+(results?' RSVP dicocokkan berdasarkan nama saja.':'')):'Pilih Impor Excel untuk membaca sheet Daftar Undangan atau memulihkan cadangan JSON. Data tetap di browser ini.';
     $('Backup').disabled=$('Match').disabled=!total;
     const pages=Math.max(1,Math.ceil(filtered.length/limit));
     page=Math.max(0,Math.min(page,pages-1));
@@ -153,13 +246,14 @@ function setupDispatch(root,seed,api) {
     for(const r of slice){
       const row=el('div','send-row'+(r.sent?' sent':''),'');
       const person=el('div','send-person','');
-      person.append(el('strong','',r.name),el('p','',meta(r)));
+      const kind=channel(r);
+      person.append(el('span','send-chip '+kind,titles[kind]),el('strong','',r.name),el('p','',meta(r)));
       const sameName=names.get(norm(r.name)),samePhone=phones.get(digits(r.phone))||[];
       for(const [label,set] of [['Nama',sameName],['Nomor WA',samePhone]]){
-        if(set.length>1)person.append(el('p','review',label+' sama di baris '+set.filter(v=>v!==r).map(v=>v.row+(v.sent?' (sudah dikirim)':'')).join(', ')));
+        if(set.length>1)person.append(el('p','review',label+' sama di baris '+set.filter(v=>v!==r).map(v=>v.row+(v.sent?' (sudah dibagikan)':'')).join(', ')));
       }
       const invalid=r.phone&&!digits(r.phone);
-      if(invalid)person.append(el('p','review','Perbaiki nomor WA di Detail.'));
+      if(invalid&&kind!=='paper'&&kind!=='other')person.append(el('p','review','Perbaiki nomor WA di Detail.'));
       if(results){
         const matches=results.get(norm(r.name))||[];
         person.append(el('p','',!matches.length?'RSVP belum cocok':matches.length!==1||sameName.length>1?'RSVP perlu dicek manual':matches[0].attendance==='yes'?'RSVP hadir · '+matches[0].guests+' orang':'RSVP tidak hadir'));
@@ -167,14 +261,21 @@ function setupDispatch(root,seed,api) {
       const actions=el('div','send-tools','');
       const detail=el('button','btn','Detail');
       detail.onclick=()=>openRow(r);
-      const wa=el('a','btn primary','WhatsApp ↗');
-      wa.target='_blank';wa.rel='noopener noreferrer';
-      if(!invalid)wa.href=target(r,r.phone);
-      wa.onclick=e=>invalid?openRow(r):guard(e,r);
-      const label=el('label','send-check','Sudah dikirim');
+      if(kind==='photo'){
+        detail.textContent='Foto & pesan';detail.classList.add('primary');
+      }
+      actions.append(detail);
+      if(kind==='link'){
+        const wa=el('a','btn primary','WhatsApp ↗');
+        wa.target='_blank';wa.rel='noopener noreferrer';
+        if(!invalid)wa.href=target(r,r.phone);
+        wa.onclick=e=>invalid?openRow(r):guard(e,r);
+        actions.append(wa);
+      }
+      const label=el('label','send-check',kind==='paper'?'Sudah diserahkan':'Sudah dikirim');
       const cb=document.createElement('input');cb.type='checkbox';cb.checked=r.sent;
       cb.onchange=()=>{r.sent=cb.checked;save();render();};
-      label.prepend(cb);actions.append(detail,wa);row.append(person,actions,label);box.append(row);
+      label.prepend(cb);row.append(person,actions,label);box.append(row);
     }
   }
   function show(title,editing){
@@ -187,12 +288,25 @@ function setupDispatch(root,seed,api) {
     const ok=!phone||digits(phone);
     $('SavePhone').disabled=!ok;
     $('PhoneNote').textContent=!ok?'Nomor belum valid. Gunakan 08… atau kode negara.':!phone?'Pilih kontak saat WhatsApp terbuka.':'Tujuan WhatsApp +'+digits(phone);
-    if(ok)$('WA').href=target(active,phone);else $('WA').removeAttribute('href');
+    if(ok&&['photo','link'].includes(channel(active)))$('WA').href=target(active,phone);else $('WA').removeAttribute('href');
     $('Note').textContent='';
   }
   function openRow(r){
-    active=r;$('Meta').textContent=meta(r);$('Phone').value=r.phone;
-    $('Preview').value=message(r);$('Open').href=link(r);updatePhone();show(r.name,false);
+    active=r;
+    const kind=channel(r),digital=kind==='link'||kind==='photo';
+    $('Meta').textContent=titles[kind]+' · '+meta(r);
+    $('Paper').hidden=digital;$('Digital').hidden=!digital;
+    $('Paper').firstElementChild.textContent=guidance[kind];
+    $('PaperState').textContent=r.sent?'Sudah dibagikan':'Belum dibagikan';
+    $('Phone').value=r.phone;$('Preview').value=message(r);
+    $('Open').hidden=kind!=='link';$('Open').removeAttribute('href');
+    $('WA').removeAttribute('href');$('Share').hidden=true;
+    $('WA').textContent=kind==='photo'?'WA teks ↗':'WhatsApp ↗';
+    $('Photos').hidden=kind!=='photo';
+    if(kind==='link')$('Open').href=link(r);
+    if(kind==='photo')showPhotos();
+    if(digital)updatePhone();
+    show(r.name,false);
   }
   $('Phone').oninput=updatePhone;
   $('WA').onclick=e=>guard(e,active);
@@ -205,12 +319,29 @@ function setupDispatch(root,seed,api) {
     try{await navigator.clipboard.writeText($('Preview').value);$('Note').textContent='Pesan disalin.';}
     catch{$('Preview').focus();$('Preview').select();$('Note').textContent='Pilih Salin untuk menyalin pesan yang disorot.';}
   };
-  $('Template').onclick=()=>{$('Message').value=state.template;show('Edit pesan',true);};
-  $('Default').onclick=()=>{$('Message').value=initial;};
+  function editFormat(){
+    const k=$('Format').value;
+    $('Rules').textContent=k==='template'?'Gunakan {nama} dan {link} masing-masing satu kali. Hanya untuk Digital Link.':'Tulis [Tamu Undangan] satu kali untuk memasukkan nama. Google Maps boleh dicantumkan. Format ini khusus Digital Foto Papa Dinda, tanpa link undangan.';
+    $('Message').value=drafts[k];$('Note').textContent='';
+  }
+  $('Template').onclick=()=>{
+    drafts={template:state.template,photoTemplate:state.photoTemplate};
+    $('Format').value=selected==='photo'?'photoTemplate':'template';
+    editFormat();show('Edit pesan',true);
+  };
+  $('Format').onchange=editFormat;
+  $('Message').oninput=()=>{drafts[$('Format').value]=$('Message').value;};
+  $('Default').onclick=()=>{
+    drafts[$('Format').value]=$('Format').value==='template'?initial:photoInitial;editFormat();
+  };
   $('Save').onclick=()=>{
-    const t=$('Message').value.trim();
-    if(!valid(t)){$('Note').textContent='Sertakan {nama} dan {link} masing-masing satu kali.';return;}
-    state.template=t;if(state.rows.length)save();render();$('Dialog').close();
+    drafts[$('Format').value]=$('Message').value;
+    if(!valid(drafts.template)||!validPhoto(drafts.photoTemplate)){
+      $('Format').value=valid(drafts.template)?'photoTemplate':'template';editFormat();
+      $('Note').textContent='Periksa format ini. '+$('Rules').textContent;return;
+    }
+    state.template=drafts.template.trim();state.photoTemplate=drafts.photoTemplate.trim();
+    save();render();$('Dialog').close();
   };
   $('Import').onclick=()=>$('File').click();
   $('File').onchange=async()=>{
@@ -219,7 +350,8 @@ function setupDispatch(root,seed,api) {
     try{
       if(file.size>12*1024*1024||!/\.(xlsx|json)$/i.test(file.name))throw Error('Gunakan XLSX atau JSON maksimal 12 MB.');
       const excel=/\.xlsx$/i.test(file.name);
-      const next=check(excel?{rows:await readSheet(file),template:state.template}:JSON.parse(await file.text()));
+      const next=check(excel?{rows:await readSheet(file),template:state.template,photoTemplate:state.photoTemplate}:JSON.parse(await file.text()));
+      if(!next.rows.length)throw Error('Tidak ada tamu.');
       const identity=r=>JSON.stringify([r.row,norm(r.name),r.group,r.type]);
       const old=new Map(state.rows.map(r=>[identity(r),r]));
       if(excel)for(const r of next.rows){
@@ -237,7 +369,7 @@ function setupDispatch(root,seed,api) {
   };
   $('Clear').onclick=()=>{
     if(!confirm('Hapus data lokal, nomor tambahan, status, dan perubahan pesan? '+(seed?'Daftar awal tetap ada di file pribadi ini.':'')))return;
-    try{localStorage.removeItem(key);state=fresh();warn('');results=null;reset();}
+    try{localStorage.removeItem(key);files=[];urls.forEach(u=>URL.revokeObjectURL(u));urls=[];$('Gallery').replaceChildren();state=fresh();warn('');results=null;reset();}
     catch{warn('Tidak bisa menghapus penyimpanan browser.');}
   };
   $('Match').hidden=!api;

@@ -77,3 +77,39 @@
 
 @media(max-width:740px){#dispatch .send-row{display:grid;grid-template-columns:1fr auto}#dispatch .send-person{grid-column:1/-1}#dispatch .send-row .send-tools{grid-column:1;grid-row:2}#dispatch .send-row .send-check{grid-column:2;grid-row:2;font-size:12px}}
 @media(max-width:380px){#dispatch .send-row{display:flex}#dispatch .send-check{font-size:13px}}
+
+#sendChannels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 21px}
+#sendChannels button{display:block;text-align:left;font:inherit;color:var(--ink);padding:14px 17px;border:1px solid #d4bb93;border-radius:10px;background:#fffbf2bf}
+#sendChannels button[aria-pressed=true]{color:#fff5e0;background:linear-gradient(130deg,#511222,#7a2837);box-shadow:0 4px 10px #41172020}
+#sendChannels button:hover{border-color:var(--ruby)}
+#sendChannels b{font:700 24px/1.2 var(--serif)}
+#sendChannels small{display:block;font:500 12px/1.5 var(--sans)}
+#sendChannels strong{font:600 15px/1.5 var(--sans);display:block;margin-top:7px}
+#sendChannels progress{height:6px;width:100%;border:none;appearance:none;display:block;margin:8px 0;border-radius:5px;overflow:hidden;color:#8b5122;background:#e8dabc}
+#sendChannels progress::-webkit-progress-bar{background:#e8dabc}
+#sendChannels progress::-webkit-progress-value{background:#ae7b3a}
+#sendChannels progress::-moz-progress-bar{background:#ae7b3a}
+.send-person .send-chip{font:700 10px var(--sans);padding:3px 7px;border-radius:5px;display:inline-block;margin-bottom:4px;text-transform:uppercase;letter-spacing:1px;color:#72441a;background:#f1e4c9}
+.send-person .send-chip.link{color:#603141;background:#eedbdb}
+.send-person .send-chip.photo{color:#224b46;background:#dce8da}
+#sendFormat{width:100%}
+#sendPhotos{background:#efdfc751;border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:8px}
+#sendPhotos h4{font-size:15px;margin:0 0 8px}
+#sendGallery{display:flex;gap:12px}
+#sendGallery a{font-size:12px;color:var(--ruby);width:47%;text-align:center}
+#sendGallery img{width:100%;height:110px;object-fit:contain;display:block;margin-bottom:4px}
+#sendPhotos .send-tools{justify-content:space-between}
+#sendChannels button:focus-visible{outline:3px solid var(--champagne);outline-offset:2px}
+#sendDialog #sendPreview{max-height:26svh}
+#sendDialog #sendPhone{font-size:16px}
+@media(max-width:740px){
+ #sendChannels{gap:5px;margin-bottom:14px}
+ #sendChannels button{padding:10px 4px;text-align:center}
+ #sendChannels b{font-size:18px;display:block}
+ #sendChannels strong{font-size:13px}
+ #sendChannels small{font-size:11px}
+ #sendChannels .send-sub{display:none}
+ #dispatch .send-row .send-tools{min-width:0}
+}
+@media(max-width:520px){#sendChannels b{font:700 12px/1.5 var(--sans);letter-spacing:-.15px}}
+@media(max-width:350px){#sendChannels{grid-template-columns:1fr}#sendChannels button{display:flex;align-items:center;justify-content:space-between;padding:6px}#sendChannels progress{display:none}#sendChannels strong{margin:0}}
