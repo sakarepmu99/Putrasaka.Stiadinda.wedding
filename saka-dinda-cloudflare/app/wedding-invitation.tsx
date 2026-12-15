@@ -125,6 +125,43 @@ function GiftDeliveryCard() {
   </article>;
 }
 
+function MomentGallery({ openPhoto }: { openPhoto: (index: number) => void }) {
+  const reelRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const reel = reelRef.current;
+    if (!reel || !("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      reel.toggleAttribute("data-offscreen", !entry.isIntersecting);
+    });
+    observer.observe(reel);
+    return () => observer.disconnect();
+  }, []);
+
+  function photoButton(photo: (typeof gallery)[number], index: number, inReel = false) {
+    return <button key={photo.src} type="button" onClick={() => openPhoto(index)}
+      tabIndex={inReel ? -1 : 0} aria-label={`Perbesar foto ${index + 1}. ${photo.alt}`}>
+      <img src={photo.src} alt={photo.alt} loading="lazy" decoding="async"
+        style={{ objectPosition: photo.position }} />
+    </button>;
+  }
+
+  return <>
+    <div className="gallery-reel" ref={reelRef}>
+      {/* Two identical runs give an exact loop. The static grid supplies keyboard access. */}
+      <div className="gallery-track" style={{ animationDuration: `${gallery.length * 5.5}s` }}>
+        {[0, 1].map(copy => <div className="gallery-run" key={copy} aria-hidden={copy === 1}>
+          {gallery.map((photo, index) => photoButton(photo, index, true))}
+        </div>)}
+      </div>
+    </div>
+    <p className="gallery-hint">Sentuh foto untuk memperbesar</p>
+    <div className="gallery-grid">
+      {gallery.slice(0, 9).map((photo, index) => photoButton(photo, index))}
+    </div>
+  </>;
+}
+
 export default function WeddingInvitation() {
   const [phase, setPhase] = useState<Phase>("sealed");
   const [guest, setGuest] = useState("Tamu Undangan");
@@ -319,11 +356,7 @@ export default function WeddingInvitation() {
 
       <section id="galeri" className="section gallery-section">
         <p className="eyebrow">OUR MOMENTS</p><h2>Potret kebahagiaan</h2><Ornament />
-        {gallery.length > 0 ? <>
-          <div className="gallery-lead"><span className="gallery-side-note" aria-hidden="true">A MOMENT, A LIFETIME</span><button className="gallery-feature" type="button" onClick={() => openPhoto(0)} aria-label="Perbesar foto utama prewedding Putrasaka dan Stia Dinda"><img src={gallery[0].src} alt={gallery[0].alt} width={1365} height={2048} loading="lazy" decoding="async" /><span className="photo-expand" aria-hidden="true"><ImageIcon size={15} strokeWidth={1.4} /></span></button></div>
-          <p className="gallery-hint">Sentuh foto untuk memperbesar</p>
-          <div className="gallery-grid">{gallery.slice(1).map((photo, index) => <button key={photo.src} type="button" onClick={() => openPhoto(index + 1)} aria-label={`Perbesar foto ${index + 2}`}><img src={photo.src} alt={photo.alt} width={1365} height={2048} loading="lazy" decoding="async" /></button>)}</div>
-        </> : <div className="gallery-awaiting"><div className="empty-photo-frame" aria-hidden="true"><ImageIcon size={30} strokeWidth={1} /><span>S & D</span></div><p>Momen indah kami akan hadir di sini.</p></div>}
+        {gallery.length > 0 ? <MomentGallery openPhoto={openPhoto} /> : <div className="gallery-awaiting"><div className="empty-photo-frame" aria-hidden="true"><ImageIcon size={30} strokeWidth={1} /><span>S & D</span></div><p>Momen indah kami akan hadir di sini.</p></div>}
       </section>
 
       <section id="rsvp" className="section rsvp-section nav-section">

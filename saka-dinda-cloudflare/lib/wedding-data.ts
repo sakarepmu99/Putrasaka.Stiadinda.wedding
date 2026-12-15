@@ -30,13 +30,15 @@ export const motion = {
 };
 
 export const gallery: { src: string; alt: string; position?: string }[] = [
-  { src: "/assets/prewed/bersandar.webp", alt: "Dinda bersandar di bahu Saka dalam busana krem dengan cahaya spotlight", position: "50% 58%" },
-  { src: "/assets/prewed/busana-adat.webp", alt: "Saka dan Dinda berdampingan dalam busana adat dengan aksen burgundy", position: "50% 60%" },
-  { src: "/assets/prewed/senyum-adat.webp", alt: "Saka dan Dinda tertawa bersama saat duduk dalam busana adat", position: "50% 100%" },
-  { src: "/assets/prewed/berdua-krem.webp", alt: "Saka dan Dinda berdiri berdekatan dalam busana krem", position: "50% 100%" },
-  { src: "/assets/prewed/tawa-berdua.webp", alt: "Saka dan Dinda saling menatap sambil tertawa di studio", position: "50% 100%" },
-  { src: "/assets/prewed/menari.webp", alt: "Saka menggenggam tangan Dinda dalam pose menari di bawah cahaya bundar", position: "50% 90%" },
-  { src: "/assets/prewed/momen-playful.webp", alt: "Saka dan Dinda tersenyum dalam pose bersandar yang ceria", position: "50% 90%" },
+  { src: "/assets/prewed/jawa-bersanding.webp", alt: "Putrasaka dan Stia Dinda tersenyum sambil berdiri membelakangi satu sama lain dalam busana adat Jawa", position: "50% 44%" },
+  { src: "/assets/prewed/menari.webp", alt: "Putrasaka menggenggam tangan Stia Dinda dalam pose menari di bawah sorot cahaya", position: "50% 53%" },
+  { src: "/assets/prewed/senyum-adat.webp", alt: "Stia Dinda dan Putrasaka duduk berdampingan di depan gunungan", position: "50% 56%" },
+  { src: "/assets/prewed/berdua-krem.webp", alt: "Putrasaka dan Stia Dinda berdiri berdekatan dalam busana krem", position: "50% 65%" },
+  { src: "/assets/prewed/bersandar.webp", alt: "Stia Dinda bersandar di bahu Putrasaka dalam lingkaran cahaya", position: "50% 46%" },
+  { src: "/assets/prewed/tawa-berdua.webp", alt: "Stia Dinda dan Putrasaka duduk saling menatap sambil tertawa", position: "50% 62%" },
+  { src: "/assets/prewed/busana-adat.webp", alt: "Putrasaka duduk di samping Stia Dinda yang berdiri dalam busana adat Jawa", position: "50% 53%" },
+  { src: "/assets/prewed/momen-playful.webp", alt: "Putrasaka dan Stia Dinda mencondongkan kepala bersama di bawah sorot cahaya", position: "50% 48%" },
+  { src: "/assets/prewed/jawa-gunungan.webp", alt: "Stia Dinda duduk di depan Putrasaka yang berdiri di sisi gunungan", position: "50% 50%" },
 ];
 export const loveStory: { title: string; date: string; text: string }[] = [
   {

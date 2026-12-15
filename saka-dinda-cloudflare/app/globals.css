@@ -208,23 +208,55 @@ svg{flex-shrink:0}
 .story-timeline article>div>p:last-child{color:#f5e8d8;font-size:14px;line-height:1.95}
 .story-timeline article .eyebrow{font-size:10px;letter-spacing:.2em}
 
-/* Natural 2:3 photographs, uncut, with a soft stagger instead of rigid arches. */
-.gallery-section{padding:84px 27px 82px}
+/* Potret kebahagiaan */
+.section.gallery-section{--gutter:clamp(16px,5vw,30px);padding:76px var(--gutter) 80px}
 .gallery-section::before{background:linear-gradient(180deg,#22111d91,#26132283 24%,#261322a0 90%,#22111d91)}
-.gallery-section h2{font-size:54px}
-.gallery-lead{position:relative;max-width:390px;margin:42px auto 0;padding-left:24px;padding-right:12px}
-.gallery-side-note{position:absolute;left:0;top:27px;writing-mode:vertical-rl;transform:rotate(180deg);font-family:var(--sans);font-size:8px;letter-spacing:.25em;color:#e6caa0}
-.gallery-feature{display:block;position:relative;width:100%;padding:0;border:0;border-radius:7px;overflow:hidden;background:#271d1b;box-shadow:0 15px 38px #14081870;transform:rotate(-1.4deg);transition:transform .35s}
-.gallery-feature:hover{transform:rotate(0)}
-.gallery-feature img,.gallery-grid img{width:100%;height:auto;aspect-ratio:1365/2048;object-fit:contain;transition:transform .4s}
-.photo-expand{position:absolute;right:12px;bottom:12px;width:31px;height:31px;display:grid;place-items:center;background:#2512208c;color:#f4dfbd;border:1px solid #e5c89270;border-radius:50%;backdrop-filter:blur(5px)}
-.gallery-hint{font-family:var(--sans);font-size:9px;color:#e1ceb4;letter-spacing:.03em;margin:24px 0 0}
-.gallery-grid{display:grid;grid-template-columns:1.04fr .96fr;gap:23px 15px;max-width:440px;margin:35px auto 0;align-items:start;padding-bottom:34px}
-.gallery-grid button{padding:0;border:0;background:#271d1b;overflow:hidden;border-radius:7px;box-shadow:0 8px 25px #1408185c;transition:transform .35s}
-.gallery-grid button:nth-child(2n){transform:translateY(34px) rotate(1.1deg)}
-.gallery-grid button:nth-child(2n+1){transform:rotate(-.8deg)}
-.gallery-grid button:hover{transform:translateY(-3px)}
-.gallery-grid button:nth-child(2n):hover{transform:translateY(31px)}
+.gallery-reel{
+  container-type:inline-size;
+  margin:30px calc(-1 * var(--gutter)) 0;
+  overflow:clip;
+  padding-block:5px 12px;
+  mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);
+}
+.gallery-track,.gallery-run{display:flex;width:max-content}
+.gallery-track{animation:portraitsRight linear -1.8s infinite}
+.gallery-run{--space:clamp(9px,2.7cqw,15px);gap:var(--space);padding-inline-end:var(--space)}
+@keyframes portraitsRight {
+  from{transform:translate3d(-50%,0,0)}
+  to{transform:translate3d(0,0,0)}
+}
+.gallery-reel[data-offscreen] .gallery-track,.gallery-reel:active .gallery-track,
+body:has(.photo-dialog[open]) .gallery-track{animation-play-state:paused}
+.gallery-run button,.gallery-grid button{
+  display:block;position:relative;isolation:isolate;min-width:0;
+  padding:0;border:0;overflow:hidden;background:#43131d;
+  border-radius:6px;box-shadow:0 4px 9px #16030945;cursor:zoom-in
+}
+.gallery-run button{width:clamp(128px,42cqw,226px);aspect-ratio:3/4;border-radius:9px}
+.gallery-run button::after,.gallery-grid button::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  border-radius:inherit;border:1px solid #e9ce9da6
+}
+.gallery-run button::after{box-shadow:inset 0 0 0 3px #380c1652,inset 0 0 0 4px #f5dca48a}
+.gallery-run img,.gallery-grid img{width:100%;height:100%;object-fit:cover;transition:transform .45s ease}
+.gallery-hint{
+  display:flex;gap:12px;align-items:center;justify-content:center;
+  font-family:var(--sans);color:#f4dfbd;letter-spacing:.02em;margin:8px 0 20px;white-space:nowrap
+}
+.gallery-hint::before,.gallery-hint::after{
+  content:"";height:1px;flex:0 1 42px;background:linear-gradient(90deg,transparent,#e7bf7ba6)
+}
+.gallery-hint::after{transform:rotate(180deg)}
+.gallery-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(6px,1.9vw,10px)}
+.gallery-grid button{width:100%;aspect-ratio:4/5}
+@media(hover:hover){
+  .gallery-grid button:hover img{transform:scale(1.045)}
+}
+@media(prefers-reduced-motion:reduce){
+  .gallery-reel{overflow-x:auto;scroll-snap-type:x proximity;mask-image:none}
+  .gallery-run[aria-hidden=true]{display:none}
+  .gallery-run button{scroll-snap-align:center}
+}
 .gallery-awaiting{margin:30px auto 0;font-size:13px}
 .empty-photo-frame{display:grid;place-items:center;gap:12px;margin:0 auto 18px;width:125px;height:154px;border:1px solid #d7b78370;border-radius:6px;color:#e2c894}
 
@@ -344,7 +376,7 @@ svg{flex-shrink:0}
 .desktop-panel{display:none}
 .photo-dialog{border:0;padding:0;background:transparent;color:var(--cream);width:min(94vw,1000px);max-width:1000px;max-height:94svh;overflow:visible}
 .photo-dialog::backdrop{background:#210912ed;backdrop-filter:blur(7px)}
-.photo-dialog>img{max-height:82svh;max-width:100%;width:auto;margin:auto;object-fit:contain;border:1px solid #ab875940;border-radius:4px}
+.photo-dialog>img{max-height:min(82svh,calc(100svh - 156px));max-width:100%;width:auto;margin:auto;object-fit:contain;border:1px solid #ab875940;border-radius:4px}
 .lightbox-close{position:absolute;right:0;top:-39px;padding:4px;background:none;color:#fff0da;border:0;line-height:1}
 .lightbox-nav{display:flex;align-items:center;justify-content:center;gap:25px;font-family:var(--sans);font-size:11px;padding:14px 0}
 .lightbox-nav button{padding:8px 9px;color:#e8cc9b;background:none;border:1px solid #b6915b6e;font-size:11px;border-radius:3px}
@@ -384,9 +416,6 @@ svg{flex-shrink:0}
   .story-timeline article{gap:10px}
   .story-timeline article>div{padding-left:15px}
   .story-timeline article>div>p:last-child{font-size:13px}
-  .gallery-section{padding-left:23px;padding-right:23px}
-  .gallery-grid{gap:20px 12px}
-  .gallery-lead{padding-left:20px;padding-right:8px}
   .guest-form{padding:23px 16px}
   .attendance-options>label{font-size:9px;gap:4px;padding:13px 5px}
   .bank-card{padding:22px}
@@ -420,7 +449,6 @@ svg{flex-shrink:0}
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{animation:none!important;transition:none!important}
-  .gallery-feature,.gallery-grid button{transform:none!important}
 }
 
 /* Keep opening work small: one botanical layer and transform-only paper motion. */
@@ -698,7 +726,7 @@ svg{flex-shrink:0}
   }
 }
 @media (max-width:959px) {
-  .bottom-nav,.music-button,.guest-form,.photo-expand { backdrop-filter:none; }
+  .bottom-nav,.music-button,.guest-form { backdrop-filter:none; }
   .bottom-nav { background-color:#301a27fa; }
 }
 
