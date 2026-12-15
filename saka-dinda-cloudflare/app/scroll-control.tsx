@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { ChevronsDown } from "lucide-react";
 import { startPageScroll } from "./invitation-scroll";
 
-const speeds = [0.5, 1, 1.5, 2];
+const speeds = [2, 1.5, 1, 0.5];
 const label = (rate: number) => String(rate).replace(".", ",") + "×";
 
 export default function ScrollControl() {
@@ -50,16 +50,16 @@ export default function ScrollControl() {
       <span>{enabled ? label(rate) : "Gulir"}</span>
     </button>
     <div id="scroll-settings" hidden={!expanded} className="scroll-settings" role="group" aria-label="Pengaturan gulir">
-      <button className="scroll-switch" type="button" role="switch" aria-checked={enabled}
-        onClick={() => { dismiss(); setEnabled(!enabled); }}>
-        Gulir otomatis<span aria-hidden="true" />
-      </button>
       <div className="scroll-speeds" role="group" aria-label="Kecepatan gulir">
         {speeds.map(speed => <button key={speed} type="button" aria-pressed={rate === speed}
           onClick={() => { setRate(speed); if (enabled) dismiss(); }}>
           {label(speed)}
         </button>)}
       </div>
+      <button className="scroll-switch" type="button" role="switch" aria-label="Gulir otomatis" aria-checked={enabled}
+        onClick={() => { dismiss(); setEnabled(!enabled); }}>
+        Auto<span aria-hidden="true" />
+      </button>
     </div>
   </div>;
 }

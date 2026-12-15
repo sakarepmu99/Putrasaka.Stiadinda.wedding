@@ -831,6 +831,8 @@ body:has(.photo-dialog[open]) .gallery-track{animation-play-state:paused}
 }
 .music-controls>.music-button,.scroll-control{pointer-events:auto}
 .music-controls:has(.scroll-trigger[aria-expanded=true])>span{visibility:hidden}
+.invitation:has(.scroll-trigger[aria-expanded=true]) .hero-copy{left:82px;right:4%}
+.invitation:has(.scroll-trigger[aria-expanded=true]) .hero-names{font-size:min(10.2cqi,60px)}
 .scroll-control{position:relative;font:500 13px/1.4 var(--sans);text-align:left}
 .scroll-control button{color:inherit;background:transparent;padding:0;border:0}
 .scroll-control .scroll-trigger{
@@ -839,15 +841,25 @@ body:has(.photo-dialog[open]) .gallery-track{animation-play-state:paused}
 }
 .invitation .scroll-settings{
   position:absolute;left:0;bottom:calc(100% + 10px);z-index:1;
-  width:min(250px,calc(100vw - 40px));padding:7px 13px 13px;border-radius:14px
+  width:56px;padding:5px;border-radius:16px;
+  max-height:calc(100dvh - 158px - env(safe-area-inset-bottom) - env(safe-area-inset-top));
+  overflow:auto;overscroll-behavior:contain;scrollbar-width:none;
+  transform-origin:center bottom;animation:openScrollSpeeds .22s ease-out
 }
-.scroll-switch{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:44px;font-weight:600}
+@keyframes openScrollSpeeds{from{opacity:0;transform:translateY(7px) scale(.96)}to{opacity:1;transform:none}}
+.scroll-control .scroll-switch{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  width:100%;gap:4px;padding:7px 0 3px;margin-top:4px;
+  border-top:1px solid #eac99163;font-size:11px;font-weight:600
+}
 .scroll-switch span{display:block;width:38px;padding:3px;border:1px solid #d9b876a6;border-radius:20px;background:#2b0913}
 .scroll-switch span::before{content:"";display:block;width:16px;height:16px;border-radius:50%;background:#f6e3bf;transition:transform .2s}
 .scroll-switch[aria-checked=true] span{background:#f6deb0}
 .scroll-switch[aria-checked=true] span::before{transform:translateX(14px);background:#5b1425}
-.scroll-speeds{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:4px}
-.scroll-speeds button{height:40px;border:1px solid #eac99163;border-radius:7px;font-size:13px}
+.scroll-speeds{display:grid;grid-template-columns:1fr;gap:2px}
+.scroll-speeds button{height:clamp(32px,calc(25dvh - 60px),44px);border-radius:10px;font-size:13px;font-weight:600}
+.scroll-settings button:focus-visible{outline-offset:-2px}
+@media(hover:hover){.scroll-speeds button:hover{background-color:#dcb88335}}
 .scroll-speeds button[aria-pressed=true]{background:#f7e5bf;color:#561521;font-weight:700}
 @media(min-width:960px){.invitation .music-controls{right:18px}}
 @media(max-width:375px){
