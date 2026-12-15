@@ -239,7 +239,7 @@
       .cap{font-size:10px}
     }
   </style>
-  <link rel="stylesheet" href="/admin/dispatch.css?v=channels1">
+  <link rel="stylesheet" href="/admin/dispatch.css?v=foto1">
 </head>
 <body>
   <main id="login" class="loginScreen hidden">
@@ -308,7 +308,7 @@
     <div id="sendPhotos" hidden>
       <h4>Foto undangan keluarga</h4>
       <div id="sendGallery"></div>
-      <div class="send-tools"><button id="sendChoose" class="send-link">Pilih foto</button><input type="file" hidden multiple id="sendImages" accept="image/jpeg,image/png,image/webp"><button id="sendRemove" class="send-link">Lepas foto</button></div>
+      <div class="send-tools"><button id="sendChoose" class="send-link">Pilih foto</button><input type="file" hidden id="sendImages" accept="image/jpeg,image/png,image/webp"><button id="sendRemove" class="send-link" hidden>Pakai foto awal</button></div>
       <p id="sendPhotoHelp"></p>
     </div>
     <label for="sendPreview">Pesan undangan</label>
@@ -391,7 +391,7 @@
       </div>
     </form>
   </dialog>
-  <script src="/admin/dispatch.js?v=channels1"></script>
+  <script src="/admin/dispatch.js?v=foto1"></script>
   <script>
     (() => {
       'use strict';

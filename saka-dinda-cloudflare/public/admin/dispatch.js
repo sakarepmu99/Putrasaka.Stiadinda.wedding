@@ -16,7 +16,7 @@ function setupDispatch(root,seed,api) {
     if(type!=='digital')return 'other';
     return norm(r.group)==='papa dinda'?'photo':'link';
   }
-  let selected='', drafts, files=[], urls=[];
+  let selected='', drafts, files=[], urls=[], defaultPhoto=null;
   const message=r=>{
     if(channel(r)==='photo')return state.photoTemplate.replace(photoTag,()=>r.name);
     if(channel(r)==='link')return state.template.replace(/\{(nama|link)\}/g,(_,k)=>k==='nama'?r.name:link(r));
@@ -142,7 +142,7 @@ function setupDispatch(root,seed,api) {
   }
   const guidance={
     paper:'Centang “Sudah diserahkan” saat undangan cetak sampai ke penerima.',
-    photo:'Pilih Foto & pesan untuk melihat draf dengan petunjuk arah. Periksa penerima dan lampirkan undangan serta denah sebelum mengirim.',
+    photo:'Pilih Foto & pesan untuk melihat undangan keluarga dan pesan dengan tautan Google Maps. Periksa penerima sebelum mengirim.',
     link:'WhatsApp membuka pesan dengan link sesuai nama. Pilih kontak jika nomor masih kosong, lalu centang setelah mengirim.',
     other:'Periksa kolom Tipe Undangan di Excel. Gunakan Hard Cover, Soft Cover, atau Digital.'
   };
@@ -174,27 +174,57 @@ function setupDispatch(root,seed,api) {
     }
     panel.style.gridTemplateColumns=buckets.has('other')?'repeat(2,minmax(0,1fr))':'';
   }
-  function showPhotos(){
+  let photoRequest;
+  async function loadDefault(){
+    if(defaultPhoto)return defaultPhoto;
+    if(!photoRequest){
+      photoRequest=fetch('/admin/undangan-keluarga-0127b31f.webp',{credentials:'omit',referrerPolicy:'no-referrer'}).then(async response=>{
+        if(!response.ok)throw Error('File tidak tersedia');
+        const data=await response.blob();
+        if(data.size!==259490)throw Error('Foto tidak lengkap');
+        return new File([data],'Undangan-Keluarga.webp',{type:'image/webp'});
+      }).finally(()=>{photoRequest=null;});
+    }
+    return photoRequest;
+  }
+  async function showPhotos(){
     if(!files.length&&document.getElementById('localPhotos')){
       const images=JSON.parse(document.getElementById('localPhotos').textContent);
-      files=images.map(({name,type,data})=>new File([Uint8Array.from(atob(data),s=>s.charCodeAt(0))],name,{type}));
+      const {name,type,data}=images[0];
+      defaultPhoto??=new File([Uint8Array.from(atob(data),s=>s.charCodeAt(0))],name,{type});
+      files=[defaultPhoto];
     }
+    if(!files.length&&!defaultPhoto){
+      $('Share').hidden=true;$('Remove').hidden=true;
+      $('PhotoHelp').textContent='Memuat foto undangan…';
+      $('Gallery').replaceChildren();
+      try{defaultPhoto=await loadDefault();}
+      catch{
+        if(!files.length){
+          $('PhotoHelp').textContent='Foto belum termuat. Coba lagi atau pilih foto dari perangkat.';
+          $('Remove').textContent='Coba lagi';$('Remove').hidden=false;
+        }
+        return;
+      }
+      if(!active||channel(active)!=='photo'||files.length)return;
+    }
+    if(!files.length)files=[defaultPhoto];
     urls.forEach(url=>URL.revokeObjectURL(url));urls=[];
     $('Gallery').replaceChildren();
     for(const file of files){
       const a=el('a','',''),img=el('img','','');
       const url=URL.createObjectURL(file);urls.push(url);
       a.href=img.src=url;a.download=file.name;img.alt=file.name;
-      a.append(img,el('span','','Unduh '+(file.name.length>22?file.name.slice(0,18)+'…':file.name)));
+      a.append(img,el('span','','Unduh foto undangan'));
       $('Gallery').append(a);
     }
-    $('Remove').hidden=!files.length;
+    $('Remove').hidden=!files.length||files[0]===defaultPhoto;
     $('Choose').textContent=files.length?'Ganti foto':'Pilih foto';
-    $('Remove').textContent=seed?'Pakai foto awal':'Lepas foto';
+    $('Remove').textContent='Pakai foto awal';
     let share=false;
     try{share=files.length>0&&!!navigator.share&&navigator.canShare({files,text:message(active)});}catch{}
     $('Share').hidden=!share;
-    $('PhotoHelp').textContent=(files.length?photoInstructions(share):'Pilih foto undangan dan denah dari perangkat ini. Pilihan berlaku untuk semua tamu Digital Foto selama halaman ini terbuka. ')+
+    $('PhotoHelp').textContent=(files.length?photoInstructions(share):'Pilih foto undangan dari perangkat ini. Pilihan berlaku untuk semua tamu Digital Foto selama halaman ini terbuka. ')+
       'Tombol WA teks hanya membuka pesan. Lampirkan foto secara manual di WhatsApp.';
   }
   function photoInstructions(share){
@@ -204,8 +234,8 @@ function setupDispatch(root,seed,api) {
   $('Images').onchange=()=>{
     const picked=Array.from($('Images').files);$('Images').value='';
     if(!picked.length)return;
-    if(picked.length>2||picked.some(f=>!/^image\/(jpeg|png|webp)$/.test(f.type)||!f.size||f.size>12*1024*1024)){
-      $('Note').textContent='Pilih satu atau dua foto JPG, PNG, atau WebP, maksimal 12 MB per foto.';return;
+    if(picked.length>1||picked.some(f=>!/^image\/(jpeg|png|webp)$/.test(f.type)||!f.size||f.size>12*1024*1024)){
+      $('Note').textContent='Pilih satu foto JPG, PNG, atau WebP, maksimal 12 MB per foto.';return;
     }
     files=picked;$('Note').textContent='';showPhotos();
   };
