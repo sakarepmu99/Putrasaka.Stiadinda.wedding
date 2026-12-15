@@ -1,0 +1,264 @@
+function setupDispatch(root,seed,api) {
+  'use strict';
+  const $=id=>root.querySelector('#send'+id);
+  const norm=s=>String(s??'').trim().replace(/\s+/g,' ').toLocaleLowerCase('id-ID');
+  const key='putrasaka.dispatch.v1'+(seed?'.file':'');
+  const initial="Kepada Yth.\n{nama}\n\nAssalamu’alaikum warahmatullahi wabarakatuh.\n\nDengan penuh kebahagiaan, kami mengundang Bapak/Ibu/Saudara/i untuk menghadiri pernikahan kami, Putrasaka & Stia Dinda, pada Sabtu, 16 Januari 2027.\n\nSilakan buka undangan berikut untuk melihat detail acara dan mengonfirmasi kehadiran.\n{link}\n\nKehadiran dan doa restu Bapak/Ibu/Saudara/i akan sangat berarti bagi kami.\n\nWassalamu’alaikum warahmatullahi wabarakatuh.\n\nSalam hangat,\nPutrasaka & Stia Dinda";
+  const valid=t=>typeof t==='string'&&t.length<=1600&&['{nama}','{link}'].every(tag=>t.split(tag).length===2);
+  const link=r=>'https://putrasaka-stiadinda-wedding.pages.dev/?to='+encodeURIComponent(r.name);
+  const message=r=>state.template.replace(/\{(nama|link)\}/g,(_,k)=>k==='nama'?r.name:link(r));
+  function digits(s) {
+    const n=s.replace(/[\s().-]/g,'').replace(/^\+/,'').replace(/^08/,'628').replace(/^8/,'628');
+    return /^[1-9]\d{7,14}$/.test(n)?n:'';
+  }
+  const target=(r,phone)=>'https://wa.me/'+digits(phone)+'?text='+encodeURIComponent(message(r));
+  const fresh=()=>({rows:seed?seed.map(r=>({...r})):[],template:initial});
+  let state=fresh(), page=0, active=null, results=null;
+  const limit=24;
+  const warn=s=>$('Alert').textContent=s;
+  function check(data) {
+    if(!valid(data?.template)||!Array.isArray(data.rows)||!data.rows.length||data.rows.length>5000)
+      throw Error('Gunakan daftar berisi 1 hingga 5.000 nama atau cadangan yang valid.');
+    const seen=new Set();
+    const rows=data.rows.map(r=>{
+      if(!r||!Number.isSafeInteger(r.row)||r.row<=0||seen.has(r.row)||typeof r.sent!=='boolean'||
+        ['no','name','group','type','phone'].some(k=>typeof r[k]!=='string'||r[k].length>300)||!norm(r.name))
+        throw Error('Periksa data tamu di baris '+r?.row+'.');
+      seen.add(r.row);
+      return {row:r.row,no:r.no,name:r.name.trim(),type:r.type,group:r.group,phone:r.phone.trim(),sent:r.sent};
+    });
+    return {rows,template:data.template};
+  }
+  function save(){
+    try {localStorage.setItem(key,JSON.stringify(state));}
+    catch {warn('Browser tidak dapat menyimpan perubahan. Klik Cadangkan sebelum keluar.');}
+  }
+  try {const saved=localStorage.getItem(key);if(saved)state=check(JSON.parse(saved));}
+  catch {warn('Data lokal tidak terbaca. Gunakan cadangan atau simpan perubahan sebelum keluar.');}
+  // Keep the workbook local. Only inflate the index, shared string table and named worksheet.
+  async function readSheet(file) {
+    if(file.size>12*1024*1024) throw Error("Ukuran maksimum 12 MB.");
+    const data=await file.arrayBuffer(), v=new DataView(data);
+    const short=at=>v.getUint16(at,true), long=at=>v.getUint32(at,true);
+    const decode=bytes=>new TextDecoder().decode(bytes);
+    const entries=new Map();
+    let end=data.byteLength-22;
+    while(end>=0 && end>data.byteLength-65560 && long(end)!==0x06054b50)end--;
+    if(end<0||long(end)!==0x06054b50||short(end+10)>3000)throw Error("Gunakan file .xlsx yang tidak diproteksi.");
+    let pos=long(end+16);
+    for(let i=0;i<short(end+10);i++) {
+      if(long(pos)!==0x02014b50)throw Error("Arsip Excel rusak.");
+      const n=short(pos+28);
+      entries.set(decode(data.slice(pos+46,pos+46+n)),{offset:long(pos+42),size:long(pos+20),method:short(pos+10)});
+      pos+=46+n+short(pos+30)+short(pos+32);
+    }
+    async function xml(path) {
+      const entry=entries.get(path);
+      if(!entry) throw Error("Berkas Excel tidak lengkap.");
+      const {offset,size,method}=entry;
+      const start=offset+30+short(offset+26)+short(offset+28);
+      if(long(offset)!==0x04034b50 || start+size>data.byteLength)throw Error("Arsip Excel rusak.");
+      let stream=new Blob([data.slice(start,start+size)]).stream();
+      if(method===8){
+        if(!window.DecompressionStream)throw Error("Buka dengan Chrome atau Safari terbaru.");
+        stream=stream.pipeThrough(new DecompressionStream("deflate-raw"));
+      }else if(method!==0)throw Error("Kompresi Excel tidak didukung.");
+      const reader=stream.getReader(),decoder=new TextDecoder();
+      let source="",length=0;
+      while(true){
+        const part=await reader.read(); if(part.done)break;
+        length+=part.value.length;
+        if(length>8*1024*1024){await reader.cancel();throw Error("Sheet terlalu besar.");}
+        source+=decoder.decode(part.value,{stream:true});
+      }
+      source+=decoder.decode();
+      if(/<!DOCTYPE|<!ENTITY/i.test(source))throw Error("Format Excel tidak didukung.");
+      const doc=new DOMParser().parseFromString(source,"application/xml");
+      if(doc.querySelector("parsererror"))throw Error("File Excel tidak dapat dibaca.");
+      return doc;
+    }
+    const all=(node,tag)=>Array.from(node.getElementsByTagNameNS("*",tag));
+    const wb=await xml("xl/workbook.xml");
+    const sheet=all(wb,"sheet").find(s=>norm(s.getAttribute("name"))==="daftar undangan");
+    if(!sheet)throw Error("Sheet Daftar Undangan tidak ditemukan. Sheet PRINT tidak diimpor.");
+    const rid=sheet.getAttribute("r:id")||sheet.getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships","id");
+    const rel=all(await xml("xl/_rels/workbook.xml.rels"),"Relationship").find(r=>r.getAttribute("Id")===rid);
+    const path=new URL(rel?.getAttribute("Target")||"", "https://local.invalid/xl/").pathname.slice(1);
+    if(!/^xl\/worksheets\/[^/]+\.xml$/.test(path))throw Error("Sheet tidak valid.");
+    const str=n=>all(n,"t").map(t=>t.textContent).join("");
+    const strings=entries.has("xl/sharedStrings.xml")?all(await xml("xl/sharedStrings.xml"),"si").map(str):[];
+    const records=all(await xml(path),"row").map((row,i)=>{
+      const fields={};
+      for(const c of all(row,"c")){
+        const col=c.getAttribute("r")?.match(/^[A-Z]+/)?.[0];
+        if(!col)continue;
+        const t=c.getAttribute("t"),v=all(c,"v")[0]?.textContent||"";
+        fields[col]=String(t==="s"?strings[Number(v)]||"":t==="inlineStr"?str(c):v).trim();
+      }
+      return {row:Number(row.getAttribute("r")||i+1),fields};
+    });
+    const heading=records.findIndex(r=>Object.values(r.fields).some(s=>norm(s)==="nama"));
+    if(heading<0)throw Error("Kolom Nama tidak ditemukan.");
+    const col=(...labels)=>Object.keys(records[heading].fields).find(k=>labels.includes(norm(records[heading].fields[k]).replace(/[^a-z]/g,"")));
+    const id=col("no","nomor"),name=col("nama"),group=col("keterangan","kategori"),type=col("tipeundangan","jenisundangan","tipe"),phone=col("wa","nowa","nomorwa","whatsapp","nowhatsapp","nomorwhatsapp","nohp","nomorhp","notelp","nomortelepon");
+    return records.slice(heading+1).filter(r=>r.fields[name]).map(({row,fields:f})=>({row,no:f[id]||"",name:f[name],group:f[group]||"",type:f[type]||"",phone:f[phone]||"",sent:false}));
+  }
+
+  function options(id,field,label){
+    const counts=new Map();
+    state.rows.forEach(r=>counts.set(r[field],(counts.get(r[field])||0)+1));
+    $(id).replaceChildren(new Option(id==='Group'?'Kategori':label,''));
+    for(const [v,n] of counts) $(id).add(new Option((v||'Tanpa '+label.split(' ')[1])+' ('+n+')','='+v));
+  }
+  function reset(){
+    options('Type','type','Semua tipe');
+    options('Group','group','Semua keterangan');
+    $('Find').value=$('Status').value='';
+    page=0; render();
+  }
+  function el(tag,cls,txt){
+    const node=document.createElement(tag);node.className=cls;node.textContent=txt;return node;
+  }
+  function index(rows,get){
+    const m=new Map();
+    for(const r of rows){const k=get(r);if(k){if(!m.has(k))m.set(k,[]);m.get(k).push(r);}}
+    return m;
+  }
+  const meta=r=>[r.type,r.group,'Baris '+r.row,r.phone].filter(Boolean).join(' · ');
+  function guard(e,r){
+    if(r.sent&&!confirm('Baris ini sudah ditandai dikirim. Buka WhatsApp lagi?'))e.preventDefault();
+  }
+  function render(){
+    const list=state.rows, total=list.length, done=list.filter(r=>r.sent).length;
+    const names=index(list,r=>norm(r.name)), phones=index(list,r=>digits(r.phone));
+    const repeat=r=>names.get(norm(r.name)).length>1||(phones.get(digits(r.phone))||[]).length>1;
+    const q=norm($('Find').value), status=$('Status').value;
+    const filtered=list.filter(r=>
+      (!$('Type').value||$('Type').value==='='+r.type)&&(!$('Group').value||$('Group').value==='='+r.group)&&
+      (!q||norm([r.name,r.group,r.phone,digits(r.phone),r.type].join(' ')).includes(q))&&
+      (!status||(status==='pending'&&!r.sent)||(status==='done'&&r.sent)||(status==='duplicate'&&repeat(r))||(status==='missing'&&!r.phone)));
+    $('Total').textContent=total?total+' tamu · '+[...index(list,r=>r.type||'Tanpa tipe')].map(([k,v])=>v.length+' '+k).join(' · '):'Belum ada tamu';
+    $('Count').textContent=done;
+    $('Remain').textContent=(total-done)+' belum dikirim';
+    $('Bar').max=total||1;$('Bar').value=done;
+    $('Guide').textContent=total?'Tanpa nomor, pilih kontak di WhatsApp. Periksa nama, kirim pesan, lalu centang “Sudah dikirim” di sini. '+(results?'RSVP dicocokkan berdasarkan nama saja. Periksa kembali di tab RSVP.':''):'Pilih Impor Excel untuk membuka sheet Daftar Undangan atau memulihkan cadangan JSON. Data tetap di browser ini.';
+    $('Backup').disabled=$('Match').disabled=!total;
+    const pages=Math.max(1,Math.ceil(filtered.length/limit));
+    page=Math.max(0,Math.min(page,pages-1));
+    const start=page*limit, slice=filtered.slice(start,start+limit);
+    $('Range').textContent=filtered.length?(start+1)+'–'+(start+slice.length)+' dari '+filtered.length+' tamu':'Tidak ada tamu yang cocok';
+    $('Page').textContent=(page+1)+' / '+pages;
+    $('Prev').disabled=!page;$('Next').disabled=page>=pages-1;
+    const box=$('List');box.replaceChildren();
+    for(const r of slice){
+      const row=el('div','send-row'+(r.sent?' sent':''),'');
+      const person=el('div','send-person','');
+      person.append(el('strong','',r.name),el('p','',meta(r)));
+      const sameName=names.get(norm(r.name)),samePhone=phones.get(digits(r.phone))||[];
+      for(const [label,set] of [['Nama',sameName],['Nomor WA',samePhone]]){
+        if(set.length>1)person.append(el('p','review',label+' sama di baris '+set.filter(v=>v!==r).map(v=>v.row+(v.sent?' (sudah dikirim)':'')).join(', ')));
+      }
+      const invalid=r.phone&&!digits(r.phone);
+      if(invalid)person.append(el('p','review','Perbaiki nomor WA di Detail.'));
+      if(results){
+        const matches=results.get(norm(r.name))||[];
+        person.append(el('p','',!matches.length?'RSVP belum cocok':matches.length!==1||sameName.length>1?'RSVP perlu dicek manual':matches[0].attendance==='yes'?'RSVP hadir · '+matches[0].guests+' orang':'RSVP tidak hadir'));
+      }
+      const actions=el('div','send-tools','');
+      const detail=el('button','btn','Detail');
+      detail.onclick=()=>openRow(r);
+      const wa=el('a','btn primary','WhatsApp ↗');
+      wa.target='_blank';wa.rel='noopener noreferrer';
+      if(!invalid)wa.href=target(r,r.phone);
+      wa.onclick=e=>invalid?openRow(r):guard(e,r);
+      const label=el('label','send-check','Sudah dikirim');
+      const cb=document.createElement('input');cb.type='checkbox';cb.checked=r.sent;
+      cb.onchange=()=>{r.sent=cb.checked;save();render();};
+      label.prepend(cb);actions.append(detail,wa);row.append(person,actions,label);box.append(row);
+    }
+  }
+  function show(title,editing){
+    $('Title').textContent=title;$('Note').textContent='';
+    $('Detail').hidden=editing;$('Edit').hidden=!editing;
+    $('Dialog').showModal();$('Dialog').scrollTop=0;
+  }
+  function updatePhone(){
+    const phone=$('Phone').value.trim();
+    const ok=!phone||digits(phone);
+    $('SavePhone').disabled=!ok;
+    $('PhoneNote').textContent=!ok?'Nomor belum valid. Gunakan 08… atau kode negara.':!phone?'Pilih kontak saat WhatsApp terbuka.':'Tujuan WhatsApp +'+digits(phone);
+    if(ok)$('WA').href=target(active,phone);else $('WA').removeAttribute('href');
+    $('Note').textContent='';
+  }
+  function openRow(r){
+    active=r;$('Meta').textContent=meta(r);$('Phone').value=r.phone;
+    $('Preview').value=message(r);$('Open').href=link(r);updatePhone();show(r.name,false);
+  }
+  $('Phone').oninput=updatePhone;
+  $('WA').onclick=e=>guard(e,active);
+  $('SavePhone').onclick=()=>{
+    active.phone=$('Phone').value.trim();save();render();$('Meta').textContent=meta(active);
+    $('Note').textContent='Nomor diperbarui.';
+  };
+  $('Close').onclick=()=>$('Dialog').close();
+  $('Copy').onclick=async()=>{
+    try{await navigator.clipboard.writeText($('Preview').value);$('Note').textContent='Pesan disalin.';}
+    catch{$('Preview').focus();$('Preview').select();$('Note').textContent='Pilih Salin untuk menyalin pesan yang disorot.';}
+  };
+  $('Template').onclick=()=>{$('Message').value=state.template;show('Edit pesan',true);};
+  $('Default').onclick=()=>{$('Message').value=initial;};
+  $('Save').onclick=()=>{
+    const t=$('Message').value.trim();
+    if(!valid(t)){$('Note').textContent='Sertakan {nama} dan {link} masing-masing satu kali.';return;}
+    state.template=t;if(state.rows.length)save();render();$('Dialog').close();
+  };
+  $('Import').onclick=()=>$('File').click();
+  $('File').onchange=async()=>{
+    const file=$('File').files[0];if(!file)return;
+    $('File').value='';$('Import').disabled=true;
+    try{
+      if(file.size>12*1024*1024||!/\.(xlsx|json)$/i.test(file.name))throw Error('Gunakan XLSX atau JSON maksimal 12 MB.');
+      const excel=/\.xlsx$/i.test(file.name);
+      const next=check(excel?{rows:await readSheet(file),template:state.template}:JSON.parse(await file.text()));
+      const identity=r=>JSON.stringify([r.row,norm(r.name),r.group,r.type]);
+      const old=new Map(state.rows.map(r=>[identity(r),r]));
+      if(excel)for(const r of next.rows){
+        const prev=old.get(identity(r));
+        if(prev){r.sent=prev.sent;if(!r.phone)r.phone=prev.phone;}
+      }
+      if(old.size&&!confirm('Ganti daftar lokal dengan '+next.rows.length+' tamu? '+(excel?'Status dipertahankan untuk baris, nama, keterangan, dan tipe yang sama.':'Status dan pesan akan mengikuti cadangan.')+' Cadangkan dulu jika diperlukan.'))return;
+      state=next;results=null;warn('');save();reset();
+    }catch(err){warn('Impor gagal. '+err.message);}
+    finally{$('Import').disabled=false;}
+  };
+  $('Backup').onclick=()=>{
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state)],{type:'application/json'}));
+    a.download='Undangan-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+  };
+  $('Clear').onclick=()=>{
+    if(!confirm('Hapus data lokal, nomor tambahan, status, dan perubahan pesan? '+(seed?'Daftar awal tetap ada di file pribadi ini.':'')))return;
+    try{localStorage.removeItem(key);state=fresh();warn('');results=null;reset();}
+    catch{warn('Tidak bisa menghapus penyimpanan browser.');}
+  };
+  $('Match').hidden=!api;
+  $('Match').onclick=async()=>{
+    $('Match').disabled=true;
+    try {
+      const rows=[];let offset=0;
+      do{
+        const d=await api('rsvps?offset='+offset+'&limit=200');
+        rows.push(...d.items);
+        if(d.nextOffset==null)break;
+        if(!(d.nextOffset>offset))throw Error();
+        offset=d.nextOffset;
+      }while(offset<100000);
+      results=index(rows,r=>norm(r.name));render();
+    }catch{warn('RSVP gagal dimuat. Coba lagi atau masuk kembali.');}
+    finally{$('Match').disabled=false;}
+  };
+  $('Find').oninput=$('Status').onchange=$('Type').onchange=$('Group').onchange=()=>{page=0;render();};
+  $('Reset').onclick=reset;
+  function turn(n){page+=n;render();$('Range').scrollIntoView({block:'start'});}
+  $('Prev').onclick=()=>turn(-1);$('Next').onclick=()=>turn(1);
+  reset();
+}

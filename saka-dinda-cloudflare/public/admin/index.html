@@ -239,6 +239,7 @@
       .cap{font-size:10px}
     }
   </style>
+  <link rel="stylesheet" href="/admin/dispatch.css">
 </head>
 <body>
   <main id="login" class="loginScreen hidden">
@@ -262,6 +263,58 @@
       <div class="brand"><img class="mark" src="/assets/rose-stamp.webp" alt="" width="90" height="90"><div><div class="eyebrow">Dashboard Pernikahan</div><h1>Putrasaka <span>&amp;</span> Stia Dinda</h1></div></div>
       <div class="topactions"><button id="refresh" class="btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0 0 5M20 4v6h-6"/></svg>Refresh data</button><button id="logout" class="btn">Keluar</button></div>
     </header>
+    <nav id="sections" class="switch" aria-label="Menu admin"><button id="viewOverview" class="selected" aria-pressed="true">RSVP &amp; Ucapan</button><button id="viewDispatch" aria-pressed="false">Kirim Undangan</button></nav>
+    <section id="dispatch" hidden><div class="intro"><div class="heroTag">Sabtu, 16 Januari 2027</div><h2>Kirim Undangan</h2><div class="ornament" aria-hidden="true"><svg viewBox="0 0 80 24"><path d="M4 12c12-11 22-11 36 0C54 1 64 1 76 12M4 12c12 11 22 11 36 0 14 11 24 11 36 0M30 12l10-8 10 8-10 8z"/></svg></div></div>
+<div class="panel send-panel">
+  <div class="send-head">
+    <div><h3>Daftar tamu</h3><p class="small" id="sendTotal"></p></div>
+    <div class="send-tools">
+      <button class="btn" id="sendImport" title="Impor Excel atau pulihkan cadangan JSON">Impor Excel</button>
+      <input hidden id="sendFile" type="file" accept=".xlsx,.json">
+      <button class="btn" id="sendBackup">Cadangkan</button>
+      <button class="btn primary" id="sendTemplate">Edit pesan</button>
+    </div>
+  </div>
+  <div class="send-progress">
+    <div><span><strong id="sendCount">0</strong> sudah dikirim</span><span id="sendRemain"></span></div>
+    <progress id="sendBar" value="0" max="1" aria-label="Progres pengiriman"></progress>
+  </div>
+  <div id="sendAlert" role="status"></div>
+  <div class="send-filters">
+    <input id="sendFind" type="search" aria-label="Cari tamu" placeholder="Cari nama, keterangan, atau nomor WA">
+    <select id="sendType" aria-label="Tipe undangan"></select>
+    <select id="sendGroup" aria-label="Kategori tamu"></select>
+    <select id="sendStatus" aria-label="Status pengiriman"><option value="">Semua status</option><option value="pending">Belum dikirim</option><option value="done">Sudah dikirim</option><option value="duplicate">Nama / WA berulang</option><option value="missing">Tanpa nomor WA</option></select>
+  </div>
+  <div class="send-info"><span id="sendRange"></span><button class="send-link" id="sendReset">Hapus filter</button><button class="send-link" id="sendMatch">Cek RSVP</button></div>
+  <div id="sendGuide" class="small"></div>
+  <div id="sendList"></div>
+  <div class="send-pager"><button class="btn" id="sendPrev">← Sebelumnya</button><span id="sendPage"></span><button class="btn" id="sendNext">Berikutnya →</button></div>
+  <details class="send-help"><summary>Data pribadi & cara menyimpan</summary>
+    <p>Impor membaca sheet Daftar Undangan saja. Kolom Nama wajib diisi. Nomor WA bisa ditambahkan di kolom WhatsApp atau lewat tombol Detail. Nomor kosong membuka pemilih kontak WhatsApp.</p>
+    <p>Nama, nomor, dan status disimpan di browser ini, terpisah dari data RSVP. Gunakan perangkat pribadi. Pilih Cadangkan untuk menyimpan salinan JSON. Pulihkan lewat Impor Excel. Jaga kerahasiaan file tersebut.</p>
+    <button id="sendClear" class="send-link">Hapus data tersimpan dari browser ini</button>
+  </details>
+</div>
+<dialog id="sendDialog" aria-labelledby="sendTitle" class="editModal">
+  <div class="send-head"><h3 id="sendTitle"></h3><button id="sendClose" aria-label="Tutup" class="btn">Tutup</button></div>
+  <div id="sendDetail">
+    <p id="sendMeta"></p>
+    <label for="sendPhone">WhatsApp (opsional)</label><input id="sendPhone" type="tel" placeholder="08… atau +62…" maxlength="28">
+    <p id="sendPhoneNote"></p>
+    <button class="send-link" id="sendSavePhone">Simpan nomor</button>
+    <label for="sendPreview">Pesan undangan</label>
+    <textarea id="sendPreview" readonly rows="9"></textarea>
+    <div class="send-tools"><button id="sendCopy" class="btn">Salin pesan</button><a class="btn" id="sendOpen" target="_blank" rel="noopener noreferrer">Lihat undangan</a><a class="btn primary" id="sendWA" target="_blank" rel="noopener noreferrer">WhatsApp ↗</a></div>
+  </div>
+  <div id="sendEdit">
+    <p>Gunakan {nama} dan {link} masing-masing satu kali. Perubahan berlaku untuk semua tamu.</p>
+    <textarea id="sendMessage" maxlength="1600" rows="12" aria-label="Template pesan"></textarea>
+    <div class="send-tools"><button id="sendDefault" class="btn">Pesan awal</button><button id="sendSave" class="btn primary">Simpan pesan</button></div>
+  </div>
+  <p role="status" id="sendNote"></p>
+</dialog></section>
+    <div id="monitor">
     <section class="intro"><div class="heroTag">Sabtu, 16 Januari 2027</div><h2>Ringkasan Tamu</h2><div class="ornament" aria-hidden="true"><svg viewBox="0 0 80 24"><path d="M4 12c12-11 22-11 36 0C54 1 64 1 76 12M4 12c12 11 22 11 36 0 14 11 24 11 36 0M30 12l10-8 10 8-10 8z"/></svg></div></section>
     <div id="message" class="error hidden" role="alert"></div>
     <div id="success" class="success hidden" role="status"></div>
@@ -304,6 +357,7 @@
     </section>
     <div class="notice">Privat: data RSVP hanya tersedia untuk admin yang login. Unduhan CSV dapat dibuka dengan Microsoft Excel.</div>
     <p class="small"><a href="/">Kembali ke Undangan</a></p>
+    </div>
   </main>
   <dialog id="editDialog" class="editModal" aria-labelledby="editTitle">
     <form id="editForm">
@@ -325,6 +379,7 @@
       </div>
     </form>
   </dialog>
+  <script src="/admin/dispatch.js"></script>
   <script>
     (() => {
       'use strict';
@@ -335,7 +390,7 @@
         rsvps: ['Nama tamu','Status','Jumlah orang','Tanggal konfirmasi','Aksi'],
         wishes: ['Nama pengirim','Ucapan','Tanggal kirim','Aksi']
       };
-      function show(which) { $('login').classList.toggle('hidden', which !== 'login'); $('dashboard').classList.toggle('hidden', which !== 'dashboard'); }
+      function show(which) { if (which==='login') { $('sendDialog').close(); changeSection(false); } $('login').classList.toggle('hidden', which !== 'login'); $('dashboard').classList.toggle('hidden', which !== 'dashboard'); }
       function error(message, login = false) { const el = $(login ? 'loginError' : 'message'); el.textContent = message; el.classList.remove('hidden'); }
       function clearError(login = false) { const el = $(login ? 'loginError' : 'message'); el.textContent = ''; el.classList.add('hidden'); }
       function success(text) { const el=$('success'); el.textContent=text; el.classList.remove('hidden'); }
@@ -528,6 +583,23 @@
         } catch(e) { error(e.message,true); }
         finally { button.disabled=false; }
       });
+      let dispatchReady=false;
+      function changeSection(sending) {
+        if(sending&&!dispatchReady) {
+          setupDispatch($('dispatch'),null,api);
+          dispatchReady=true;
+        }
+        $('monitor').hidden=sending;
+        $('dispatch').hidden=!sending;
+        $('refresh').classList.toggle('hidden',sending);
+        for(const id of ['viewOverview','viewDispatch']) {
+          const on=(id==='viewDispatch')===sending;
+          $(id).classList.toggle('selected',on);
+          $(id).setAttribute('aria-pressed',String(on));
+        }
+      }
+      $('viewOverview').onclick=()=>changeSection(false);
+      $('viewDispatch').onclick=()=>changeSection(true);
       $('logout').addEventListener('click',async()=>{ try { await api('logout',{method:'POST',headers:{'content-type':'application/json'}}); } catch {} show('login'); });
       $('refresh').addEventListener('click',async()=>{clearError();try {await Promise.all([summary(),loadTable()]);}catch(e){error(e.message);}});
       $('tabRsvps').addEventListener('click',()=>switchTab('rsvps'));
