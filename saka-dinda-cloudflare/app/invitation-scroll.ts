@@ -1,7 +1,7 @@
 // Motion is measured in CSS pixels per second, independently of display refresh.
 const reducedMotion = "(prefers-reduced-motion: reduce)";
 
-export function startPageScroll() {
+export function startPageScroll(rate: number, onStop: () => void) {
   const motion = window.matchMedia(reducedMotion);
   const controller = new AbortController();
   const options = { passive: true, signal: controller.signal };
@@ -10,7 +10,7 @@ export function startPageScroll() {
   let frame = 0;
   let previous = 0;
   let position = window.scrollY;
-  let resumeAt = performance.now() + 2800;
+  let resumeAt = performance.now();
   const delay = () => {
     resumeAt = performance.now() + 3800;
     previous = 0;
@@ -46,28 +46,23 @@ export function startPageScroll() {
         !document.activeElement?.closest("input, textarea, select, [contenteditable], dialog") &&
         !document.querySelector("dialog[open]")) {
       const bottom = document.documentElement.scrollHeight - window.innerHeight;
-      if (y >= bottom - 1) return;
+      if (y >= bottom - 1) {
+        onStop();
+        return;
+      }
       if (!previous) position = y;
       const elapsed = previous ? Math.min(50, now - previous) / 1000 : 0;
       previous = now;
-      const ramp = Math.min(1, (now - resumeAt) / 950);
-      const speed = Math.min(40, Math.max(27, window.innerHeight / 25));
+      const ramp = Math.min(1, (now - resumeAt) / 600);
+      const speed = rate * Math.min(40, Math.max(27, window.innerHeight / 25));
       position = Math.min(bottom, position + elapsed * speed * ramp * (2 - ramp));
       window.scrollTo({ top: position, behavior: "instant" });
     }
     frame = requestAnimationFrame(tick);
   }
-  function sync() {
-    cancelAnimationFrame(frame);
-    if (!motion.matches) {
-      position = window.scrollY;
-      previous = 0;
-      resumeAt = performance.now() + 2800;
-      frame = requestAnimationFrame(tick);
-    }
-  }
-  motion.addEventListener("change", sync, options);
-  sync();
+  // Only an explicit guest action starts motion. Respect a new system preference immediately.
+  motion.addEventListener("change", e => { if (e.matches) onStop(); }, options);
+  frame = requestAnimationFrame(tick);
   return () => { cancelAnimationFrame(frame); controller.abort(); };
 }
 

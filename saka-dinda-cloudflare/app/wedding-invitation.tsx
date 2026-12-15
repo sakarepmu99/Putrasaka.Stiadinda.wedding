@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowDown, ArrowUp, CalendarDays, Check, ChevronDown, ClipboardCheck, Copy, Flower2, Gift, Heart, ImageIcon, MapPin, MessageCircle, Volume2, VolumeX, X } from "lucide-react";
 import { gallery, giftAccounts, loveStory, marriageVerse, motion, wedding } from "@/lib/wedding-data";
-import { enableReelDrag, startPageScroll } from "./invitation-scroll";
+import { enableReelDrag } from "./invitation-scroll";
+import ScrollControl from "./scroll-control";
 import VideoBackground from "./video-background";
 import EnvelopeCover, { openingDurationMs } from "./envelope-cover";
 import WeddingMusic, { type MusicHandle } from "./wedding-music";
@@ -239,10 +240,6 @@ export default function WeddingInvitation() {
     return () => { cancelled = true; };
   }, [phase]);
 
-  useEffect(() => {
-    if (phase === "open") return startPageScroll();
-  }, [phase]);
-
   async function playMusic() {
     setMusicError(false);
     audioRef.current?.play();
@@ -415,7 +412,7 @@ export default function WeddingInvitation() {
       </footer>
 
       <WeddingMusic ref={audioRef} onPlaying={setMusicPlaying} onError={() => { setMusicError(true); setMusicPlaying(false); }} />
-      <div className="music-controls"><button className={musicPlaying ? "music-button playing" : "music-button"} type="button" onClick={toggleMusic} aria-label={musicPlaying ? "Matikan musik" : "Putar Beautiful in White"} aria-pressed={musicPlaying} title={musicPlaying ? "Matikan musik" : "Putar musik"}>{musicPlaying ? <Volume2 size={18} /> : <VolumeX size={18} />}</button>{musicError && <span role="status">Sentuh untuk memutar musik</span>}</div>
+      <div className="music-controls"><ScrollControl /><button className={musicPlaying ? "music-button playing" : "music-button"} type="button" onClick={toggleMusic} aria-label={musicPlaying ? "Matikan musik" : "Putar Beautiful in White"} aria-pressed={musicPlaying} title={musicPlaying ? "Matikan musik" : "Putar musik"}>{musicPlaying ? <Volume2 size={18} /> : <VolumeX size={18} />}</button>{musicError && <span role="status">Sentuh untuk memutar musik</span>}</div>
       <nav className="bottom-nav" aria-label="Navigasi undangan">{navItems.map(({ id, label, icon: Icon }) => <a key={id} href={`#${id}`} className={active === id ? "active" : ""} aria-current={active === id ? "location" : undefined}><Icon size={19} strokeWidth={1.5} /><span>{label}</span></a>)}</nav>
     </main>
 
