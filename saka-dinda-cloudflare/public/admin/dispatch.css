@@ -121,6 +121,9 @@
 
 #sendPhotoActions{margin-top:10px;border-top:1px solid var(--line);padding-top:12px}
 #sendPhotoActions .btn{width:100%;white-space:normal}
+#sendPhotoChat{display:inline-block}
+#sendPhotos:not([hidden]) + #sendPreviewLabel{display:block;margin:18px 0 4px;font:600 15px/1.5 var(--sans);color:var(--ink)}
+#sendDialog #sendTextHelp{margin:0;line-height:1.5}
 #sendPhotoActions p{font:400 13px/1.45 var(--sans);margin:6px 0 0;color:var(--muted)}
 #sendShare{margin-top:13px}
 #sendSides{display:flex;gap:4px;background:#f4e9d5;padding:4px;border-radius:11px;margin:-6px 0 18px}

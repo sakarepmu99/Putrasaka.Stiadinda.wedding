@@ -239,7 +239,7 @@
       .cap{font-size:10px}
     }
   </style>
-  <link rel="stylesheet" href="/admin/dispatch.css?v=sebar2">
+  <link rel="stylesheet" href="/admin/dispatch.css?v=foto-dulu">
 </head>
 <body>
   <main id="login" class="loginScreen hidden">
@@ -313,17 +313,19 @@
     <p id="sendPhoneNote"></p>
     <button class="send-link" id="sendSavePhone">Simpan nomor</button>
     <div id="sendPhotos" hidden>
-      <h4>Foto undangan keluarga</h4>
+      <h4>1. Kirim foto undangan</h4>
       <div id="sendGallery"></div>
       <div class="send-tools"><button id="sendChoose" class="send-link">Pilih foto</button><input type="file" hidden id="sendImages" accept="image/jpeg,image/png,image/webp"><button id="sendRemove" class="send-link" hidden>Pakai foto awal</button></div>
       <div id="sendPhotoActions">
         <button id="sendDirect" class="btn primary" hidden>Salin foto &amp; buka WhatsApp ↗</button>
         <p id="sendPhotoHelp" role="status"></p>
-        <button id="sendShare" class="btn" hidden>Bagikan foto &amp; teks via HP</button>
-        <p id="sendShareHelp" hidden>Pilih WhatsApp, lalu pilih kontak. Periksa foto dan teks sebelum mengirim.</p>
+        <a id="sendPhotoChat" class="send-link" target="_blank" rel="noopener noreferrer" hidden>Buka chat tanpa teks ↗</a>
+        <button id="sendShare" class="btn" hidden>Bagikan foto saja via HP</button>
+        <p id="sendShareHelp" hidden>Pilih WhatsApp dan kontak tamu, lalu kirim fotonya.</p>
       </div>
     </div>
-    <label for="sendPreview">Pesan undangan</label>
+    <label id="sendPreviewLabel" for="sendPreview">Pesan undangan</label>
+    <p id="sendTextHelp" hidden>Setelah foto terkirim, buka WA dengan teks atau salin teks dan tempel di chat yang sama.</p>
     <textarea id="sendPreview" readonly rows="9"></textarea>
     <div class="send-tools"><button id="sendCopy" class="btn">Salin pesan</button><a class="btn" id="sendOpen" target="_blank" rel="noopener noreferrer">Lihat undangan</a><a class="btn primary" id="sendWA" target="_blank" rel="noopener noreferrer">WhatsApp ↗</a></div>
     </div>
@@ -403,7 +405,7 @@
       </div>
     </form>
   </dialog>
-  <script src="/admin/dispatch.js?v=sebar2"></script>
+  <script src="/admin/dispatch.js?v=foto-dulu"></script>
   <script>
     (() => {
       'use strict';

@@ -167,7 +167,7 @@ function setupDispatch(root,seed,api) {
   }
   const guidance={
     paper:'Centang “Sudah diserahkan” saat undangan cetak sampai ke penerima.',
-    photo:'Pilih Foto & pesan untuk melihat undangan keluarga dan pesan dengan tautan Google Maps. Periksa penerima sebelum mengirim.',
+    photo:'Kirim foto terlebih dahulu, lalu kirim teks di chat yang sama. Centang setelah keduanya terkirim.',
     link:'Angka menunjukkan jumlah yang sudah dikirim dari total tamu. Centang setelah mengirim di WhatsApp.',
     other:'Periksa kolom Tipe Undangan di Excel. Gunakan Hard Cover, Soft Cover, atau Digital.'
   };
@@ -261,12 +261,12 @@ function setupDispatch(root,seed,api) {
       $('Choose').textContent='Ganti foto';
       $('Remove').textContent='Pakai foto awal';
       let share=false;
-      try{share=!!navigator.share&&navigator.canShare({files:[file],text:message(active)});}catch{}
+      try{share=!!navigator.share&&navigator.canShare({files:[file]});}catch{}
       $('Share').hidden=$('ShareHelp').hidden=!share;
       $('Direct').hidden=!ready.png;
       $('PhotoHelp').textContent=ready.png?
-        'Teks terisi di chat. Tempel foto di kolom pesan, lalu periksa keduanya sebelum mengirim.':
-        'Unduh foto, buka WhatsApp dengan teks di bawah, lalu lampirkan foto di chat.';
+        'Tempel foto di WhatsApp (Ctrl+V di Windows), kirim, lalu kembali ke langkah 2.':
+        'Unduh dan lampirkan foto di WhatsApp. Setelah mengirim foto, kembali ke langkah 2.';
       updateDirect();
     }catch{
       if(!currentPhoto(rev))return;
@@ -276,30 +276,36 @@ function setupDispatch(root,seed,api) {
   }
   function updateDirect(){
     const phone=$('Phone').value.trim();
-    $('Direct').disabled=!!phone&&!digits(phone);
-    $('Direct').textContent=phone?'Salin foto & buka WhatsApp ↗':'Salin foto & pilih kontak WA ↗';
+    const number=digits(phone);
+    $('Direct').disabled=!!phone&&!number;
+    $('Direct').textContent=phone?'Salin foto & buka WhatsApp ↗':'Salin foto';
+    $('PhotoChat').hidden=!number;
+    if(number)$('PhotoChat').href='https://wa.me/'+number;
+    else $('PhotoChat').removeAttribute('href');
   }
+  $('PhotoChat').onclick=e=>guard(e,active);
   $('Direct').onclick=async()=>{
-    const rev=photoRevision, dest=$('WA').getAttribute('href');
-    if(!dest||!currentPhoto(rev)||!prepared?.png||$('Direct').hidden)return;
-    if(active.sent&&!confirm('Sudah ditandai dikirim. Buka WhatsApp lagi?'))return;
+    const rev=photoRevision, phone=$('Phone').value.trim();
+    if($('Direct').disabled||!currentPhoto(rev)||!prepared?.png||$('Direct').hidden)return;
+    if(active.sent&&!confirm('Sudah ditandai dikirim. Salin foto lagi?'))return;
     $('Direct').disabled=true;
     try{
       await navigator.clipboard.write([new ClipboardItem({'image/png':prepared.png})]);
     }catch{
       if(currentPhoto(rev)){
         $('PhotoHelp').textContent='Foto gagal disalin. Unduh foto dan lampirkan di chat, atau gunakan menu berbagi jika tersedia.';
-        $('WA').focus();updateDirect();
+        updateDirect();
       }
       return;
     }
     if(!currentPhoto(rev))return;
     updateDirect();
-    if(dest!==$('WA').getAttribute('href'))return;
-    $('PhotoHelp').textContent='Foto disalin. Tempel di chat WhatsApp. Jika tidak bisa ditempel, unduh foto dan lampirkan secara manual.';
+    if(phone!==$('Phone').value.trim())return;
+    $('PhotoHelp').textContent='Foto disalin. Tempel dan kirim di WhatsApp, lalu kembali ke langkah 2.';
+    if(!phone)return;
+    // Keep the dashboard open for the follow-up text. Never prefill step 1.
     const a=document.createElement('a');
-    a.href=dest;a.rel='noopener noreferrer';
-    a.target=navigator.userActivation?.isActive?'_blank':'_self';
+    a.href=$('PhotoChat').href;a.rel='noopener noreferrer';a.target='_blank';
     document.body.append(a);a.click();a.remove();
   };
   $('Dialog').addEventListener('close',()=>{photoRevision++;clearGallery();});
@@ -317,7 +323,7 @@ function setupDispatch(root,seed,api) {
     const rev=photoRevision;
     if(!currentPhoto(rev)||$('Share').hidden||!prepared)return;
     if(active.sent&&!confirm('Sudah ditandai dikirim. Bagikan lagi?'))return;
-    try{await navigator.share({files:[prepared.attachment],text:message(active)});}
+    try{await navigator.share({files:[prepared.attachment]});}
     catch(err){if(currentPhoto(rev)&&err.name!=='AbortError')$('PhotoHelp').textContent='Gagal berbagi. Unduh foto dan lampirkan di chat WhatsApp.';}
   };
   const meta=r=>[r.type,r.group,'Baris '+r.row,r.phone].filter(Boolean).join(' · ');
@@ -392,7 +398,8 @@ function setupDispatch(root,seed,api) {
     const ok=!phone||digits(phone);
     $('SavePhone').disabled=!ok;
     if(channel(active)==='photo')updateDirect();
-    $('PhoneNote').textContent=!ok?'Nomor belum valid. Gunakan 08… atau kode negara.':!phone?'Pilih kontak saat WhatsApp terbuka.':'Tujuan WhatsApp +'+digits(phone);
+    $('PhoneNote').textContent=!ok?'Nomor belum valid. Gunakan 08… atau kode negara.':phone?'Tujuan WhatsApp +'+digits(phone):
+      channel(active)==='photo'?'Isi nomor untuk membuka chat langsung atau pilih kontak sendiri di WhatsApp.':'Pilih kontak saat WhatsApp terbuka.';
     if(ok&&['photo','link'].includes(channel(active)))$('WA').href=target(active,phone);else $('WA').removeAttribute('href');
     $('Note').textContent='';
   }
@@ -407,6 +414,9 @@ function setupDispatch(root,seed,api) {
     $('Open').hidden=kind!=='link';$('Open').removeAttribute('href');
     $('WA').removeAttribute('href');$('Share').hidden=true;
     $('WA').textContent=kind==='photo'?'Buka WA dengan teks ↗':'WhatsApp ↗';
+    $('PreviewLabel').textContent=kind==='photo'?'2. Kirim teks undangan':'Pesan undangan';
+    $('TextHelp').hidden=kind!=='photo';
+    $('Copy').textContent=kind==='photo'?'Salin teks':'Salin pesan';
     $('Photos').hidden=kind!=='photo';
     if(kind==='link')$('Open').href=link(r);
     if(digital)updatePhone();
